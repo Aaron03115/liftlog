@@ -14,6 +14,24 @@ Planned features:
 - Reusable workout templates
 - Progress page: personal records, weekly volume and streaks
 
+## Build and run
+
+Requires Python 3.11 or newer.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+flask --app liftlog run --debug
+```
+
+Open http://localhost:5000. Run the tests with `pytest`.
+
+## Configuration
+
+Settings come from environment variables; [.env.sample](.env.sample) lists them. Development needs none.
+Production requires `APP_ENV=production` and a `SECRET_KEY`.
+
 ## Development workflow
 
 1. Pick or open an issue.
