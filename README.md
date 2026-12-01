@@ -1,0 +1,26 @@
+# LiftLog
+
+A gym workout calendar: schedule workouts, log sets, and track your progress.
+
+## Status
+
+Early development. Planned work is tracked in [issues](https://github.com/Aaron03115/liftlog/issues).
+
+Planned features:
+
+- Accounts
+- Monthly calendar of planned, completed and missed workouts
+- Workout logging: exercises, sets, reps and weight
+- Reusable workout templates
+- Progress page: personal records, weekly volume and streaks
+
+## Development workflow
+
+1. Pick or open an issue.
+2. Create a branch named `<issue>-short-name`.
+3. Open a pull request whose title ends in `, closes #<issue>` and complete the self-review checklist.
+4. Squash-merge. GitHub appends the PR number, so each commit on `main` links to its issue and its PR.
+
+## AI disclosure
+
+AI tools were used during the development of this project.

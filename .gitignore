@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.env
+.env.*
+!.env.sample
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+instance/
+node_modules/
+test-results/
+playwright-report/
+*.pem
