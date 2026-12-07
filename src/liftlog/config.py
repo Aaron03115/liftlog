@@ -7,6 +7,20 @@ from typing import Any
 ENVIRONMENTS = ("development", "production")
 # Placeholder for local development only; load_config() rejects it in production.
 DEV_SECRET_KEY = "development-only-key"  # noqa: S105
+# Local development database; docker-compose.yml and .env.sample use the same values.
+DEV_DATABASE_URL = "postgresql+psycopg://liftlog:liftlog@localhost:5432/liftlog"
+
+
+def normalize_database_url(url: str) -> str:
+    """Use the psycopg 3 driver for URLs given as postgres:// or postgresql://.
+
+    Hosting providers usually hand out the bare form, which SQLAlchemy would
+    otherwise pair with the psycopg2 driver that is not installed.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url.removeprefix(prefix)
+    return url
 
 
 def load_config(
@@ -15,8 +29,8 @@ def load_config(
 ) -> dict[str, Any]:
     """Return Flask settings.
 
-    Raises RuntimeError if APP_ENV is unknown, or if production has no SECRET_KEY,
-    so that a misconfigured deployment fails at startup.
+    Raises RuntimeError if APP_ENV is unknown, or if production lacks SECRET_KEY or
+    DATABASE_URL, so that a misconfigured deployment fails at startup.
     """
     env = os.environ if environ is None else environ
     app_env = env.get("APP_ENV", "development")
@@ -24,12 +38,16 @@ def load_config(
         raise RuntimeError(f"APP_ENV must be one of {', '.join(ENVIRONMENTS)}")
 
     is_production = app_env == "production"
+    database_url = env.get("DATABASE_URL") or (None if is_production else DEV_DATABASE_URL)
     settings: dict[str, Any] = {
         "APP_ENV": app_env,
         "SECRET_KEY": env.get("SECRET_KEY") or (None if is_production else DEV_SECRET_KEY),
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": is_production,
+        "SQLALCHEMY_DATABASE_URI": database_url and normalize_database_url(database_url),
+        # Reconnect if the database closed an idle connection (common on hosted databases).
+        "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},
     }
     settings.update(overrides or {})
 
@@ -37,4 +55,6 @@ def load_config(
         raise RuntimeError("SECRET_KEY must be set in production")
     if is_production and settings["SECRET_KEY"] == DEV_SECRET_KEY:
         raise RuntimeError("SECRET_KEY must not be the development key in production")
+    if not settings["SQLALCHEMY_DATABASE_URI"]:
+        raise RuntimeError("DATABASE_URL must be set in production")
     return settings

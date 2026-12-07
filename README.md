@@ -25,10 +25,42 @@ Requires Python 3.11 or newer.
 python -m venv .venv
 source .venv/bin/activate      # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -e ".[dev]"
+flask --app liftlog db upgrade   # create or update the tables
+flask --app liftlog seed         # optional: exercise catalog and a demo account
 flask --app liftlog run --debug
 ```
 
-Open http://localhost:5000.
+Open http://localhost:5000. The app needs PostgreSQL; see [Database](#database).
+
+## Database
+
+PostgreSQL with SQLAlchemy. Schema changes are Alembic migrations, run through Flask-Migrate,
+in [src/liftlog/migrations/versions](src/liftlog/migrations/versions).
+
+| Environment | Database | How it is chosen |
+|---|---|---|
+| Development | `liftlog` on localhost | Default, or `DATABASE_URL` |
+| Tests | `liftlog_test` | `TEST_DATABASE_URL`; the name must end in `_test` |
+| Production | Hosted PostgreSQL | `DATABASE_URL`, required |
+
+Create the two local databases once, as a PostgreSQL superuser:
+
+```sql
+CREATE ROLE liftlog LOGIN PASSWORD 'liftlog';
+CREATE DATABASE liftlog OWNER liftlog;
+CREATE DATABASE liftlog_test OWNER liftlog;
+```
+
+The local password is for development only. Never use it for a hosted database.
+
+- **Seed data** (`flask --app liftlog seed`): a catalog of common exercises and a demo account
+  (`demo@liftlog.test` / `liftlog-demo`) with past and upcoming workouts. It refuses to run outside
+  development and is safe to run again.
+- **Changing the schema**: edit `src/liftlog/models.py`, then run
+  `flask --app liftlog db migrate -m "describe the change"`, review the generated file, and run
+  `flask --app liftlog db upgrade`. A test fails if the migrations and the models disagree.
+- **Tests**: database tests empty every table in the test database. Without a test database they are
+  skipped locally; CI runs them against PostgreSQL 17 and fails if it is unreachable.
 
 ## Tests and code quality
 

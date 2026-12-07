@@ -16,6 +16,21 @@ jobs:
   lint-and-test:
     name: Lint and test
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: liftlog
+          POSTGRES_PASSWORD: liftlog
+          POSTGRES_DB: liftlog_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U liftlog"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway CI database, reachable only inside this job.
+      TEST_DATABASE_URL: postgresql+psycopg://liftlog:liftlog@localhost:5432/liftlog_test
+      REQUIRE_DB: "1"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -29,6 +44,15 @@ jobs:
         run: ruff check --output-format=github .
       - name: Check formatting
         run: ruff format --check .
+      - name: Apply migrations and seed a fresh development database
+        env:
+          PGPASSWORD: liftlog
+          DATABASE_URL: postgresql://liftlog:liftlog@localhost:5432/liftlog
+        run: |
+          createdb -h localhost -U liftlog liftlog
+          flask --app liftlog db upgrade
+          flask --app liftlog seed
+          flask --app liftlog seed
       - name: Test with coverage
         run: pytest --cov --cov-report=term-missing --cov-report=json
       - name: Save coverage
