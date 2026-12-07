@@ -9,7 +9,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy.exc import IntegrityError
 
 from liftlog.models import Exercise, User, Workout, WorkoutSet
-from liftlog.seed import CATALOG, DEMO_EMAIL, DEMO_WORKOUTS, seed_database
+from liftlog.seed import CATALOG, DEMO_EMAIL, DEMO_WORKOUTS, seed_command, seed_database
 
 pytestmark = pytest.mark.db
 TODAY = dt.date(2026, 12, 6)
@@ -123,9 +123,8 @@ def test_logged_exercises_cannot_be_deleted(database):
     workout.sets.append(WorkoutSet(exercise=exercise, position=1, reps=5, weight_kg=Decimal(60)))
     database.session.commit()
 
-    database.session.execute(database.delete(Exercise).where(Exercise.id == exercise.id))
     with pytest.raises(IntegrityError):
-        database.session.commit()
+        database.session.execute(database.delete(Exercise).where(Exercise.id == exercise.id))
 
 
 def test_sets_come_back_in_order(database):
@@ -172,3 +171,19 @@ def test_seed_refuses_outside_development(database, db_app):
             seed_database(TODAY)
     finally:
         db_app.config["APP_ENV"] = "development"
+
+
+def test_seed_command_reports_what_it_did(database, db_app):
+    runner = db_app.test_cli_runner()
+    assert "Seed data loaded." in runner.invoke(seed_command).output
+    assert "already loaded" in runner.invoke(seed_command).output
+
+
+def test_seed_command_fails_cleanly_outside_development(database, db_app):
+    db_app.config["APP_ENV"] = "production"
+    try:
+        result = db_app.test_cli_runner().invoke(seed_command)
+    finally:
+        db_app.config["APP_ENV"] = "development"
+    assert result.exit_code == 1
+    assert "only be loaded in development" in result.output

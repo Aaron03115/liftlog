@@ -96,7 +96,6 @@ def upgrade():
             ["exercise_id"],
             ["exercises.id"],
             name=op.f("fk_workout_sets_exercise_id_exercises"),
-            ondelete="RESTRICT",
         ),
         sa.ForeignKeyConstraint(
             ["workout_id"],
