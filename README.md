@@ -43,6 +43,10 @@ flask --app liftlog run --debug --host 0.0.0.0   # forwarded to http://localhost
 pytest --cov
 ```
 
+If the build stops with "additional privileges requested", set the environment variable
+`BUILDX_BAKE_ENTITLEMENTS_FS=0` and restart VS Code. Newer Docker versions block the Dockerfile
+that the Dev Containers tooling generates outside the project folder.
+
 CI builds both the Docker stack and the DevContainer on every pull request and runs the tests
 inside the DevContainer.
 

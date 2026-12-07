@@ -85,10 +85,10 @@ jobs:
     name: DevContainer
     runs-on: ubuntu-latest
     env:
-      # The Dev Containers CLI writes a generated Dockerfile to /tmp. Compose's default "bake"
-      # builder refuses to read files outside the project without an extra permission flag
-      # that the CLI does not pass, so use the classic builder instead.
-      COMPOSE_BAKE: "false"
+      # The Dev Containers CLI writes a generated Dockerfile to /tmp, and Compose builds with
+      # Buildx bake, which refuses to read files outside the project unless given a permission
+      # flag the CLI does not pass. This turns off only that file-read check, for this job.
+      BUILDX_BAKE_ENTITLEMENTS_FS: "0"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
