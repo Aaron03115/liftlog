@@ -46,8 +46,12 @@ def load_config(
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": is_production,
         "SQLALCHEMY_DATABASE_URI": database_url and normalize_database_url(database_url),
-        # Reconnect if the database closed an idle connection (common on hosted databases).
-        "SQLALCHEMY_ENGINE_OPTIONS": {"pool_pre_ping": True},
+        # Reconnect if the database closed an idle connection (common on hosted databases),
+        # and give up connecting after 5 seconds so health checks and requests don't hang.
+        "SQLALCHEMY_ENGINE_OPTIONS": {
+            "pool_pre_ping": True,
+            "connect_args": {"connect_timeout": 5},
+        },
     }
     settings.update(overrides or {})
 

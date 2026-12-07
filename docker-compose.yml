@@ -1,0 +1,38 @@
+# Local stack: the production image, PostgreSQL, and a test database.
+#   docker compose up --build        then open http://localhost:8000
+# Credentials here are for local development only.
+services:
+  app:
+    build: .
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://liftlog:liftlog@db:5432/liftlog
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # Bring the schema up to date before serving.
+    command: >-
+      sh -c "flask --app liftlog db upgrade &&
+             exec gunicorn --bind 0.0.0.0:8000 --workers 2 --access-logfile - 'liftlog:create_app()'"
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: liftlog
+      POSTGRES_PASSWORD: liftlog
+      POSTGRES_DB: liftlog
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U liftlog -d liftlog"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

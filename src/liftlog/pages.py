@@ -1,6 +1,10 @@
 """Public pages and the health check."""
 
-from flask import Blueprint, jsonify, render_template
+from flask import Blueprint, current_app, jsonify, render_template
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+
+from liftlog.db import db
 
 bp = Blueprint("pages", __name__)
 
@@ -13,5 +17,12 @@ def index():
 
 @bp.get("/api/health")
 def health():
-    """Report that the process is up, for deployment checks."""
-    return jsonify(status="ok")
+    """Report whether the app can reach its database; used by Docker and deployments."""
+    try:
+        db.session.execute(text("SELECT 1"))
+    except SQLAlchemyError as exc:
+        current_app.logger.warning(
+            "Health check failed: database unreachable (%s)", type(exc).__name__
+        )
+        return jsonify(status="error", database="unreachable"), 503
+    return jsonify(status="ok", database="ok")
