@@ -123,8 +123,9 @@ def test_logged_exercises_cannot_be_deleted(database):
     workout.sets.append(WorkoutSet(exercise=exercise, position=1, reps=5, weight_kg=Decimal(60)))
     database.session.commit()
 
-    with pytest.raises(IntegrityError):
-        database.session.execute(database.delete(Exercise).where(Exercise.id == exercise.id))
+    database.session.execute(database.delete(Exercise).where(Exercise.id == exercise.id))
+    with pytest.raises(IntegrityError):  # the check is deferred to commit
+        database.session.commit()
 
 
 def test_sets_come_back_in_order(database):

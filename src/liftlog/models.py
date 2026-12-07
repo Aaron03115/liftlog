@@ -116,11 +116,13 @@ class WorkoutSet(db.Model):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     workout_id: Mapped[int] = mapped_column(ForeignKey("workouts.id", ondelete="CASCADE"))
-    # An exercise that has been logged cannot be deleted on its own. This is PostgreSQL's
-    # default (NO ACTION), checked at the end of each statement, so deleting a user still
-    # works: their sets and their own exercises are removed together. RESTRICT would be
-    # checked mid-cascade and block that.
-    exercise_id: Mapped[int] = mapped_column(ForeignKey("exercises.id"))
+    # An exercise that has been logged cannot be deleted on its own. The check is deferred
+    # to commit because deleting a user cascades to their exercises and, separately, to
+    # their workouts and sets; checked any earlier, the exercises step can run while the
+    # sets still exist and the user cannot be deleted.
+    exercise_id: Mapped[int] = mapped_column(
+        ForeignKey("exercises.id", deferrable=True, initially="DEFERRED")
+    )
     position: Mapped[int] = mapped_column(Integer)
     reps: Mapped[int] = mapped_column(Integer)
     weight_kg: Mapped[Decimal] = mapped_column(Numeric(6, 2))

@@ -96,6 +96,8 @@ def upgrade():
             ["exercise_id"],
             ["exercises.id"],
             name=op.f("fk_workout_sets_exercise_id_exercises"),
+            deferrable=True,
+            initially="DEFERRED",
         ),
         sa.ForeignKeyConstraint(
             ["workout_id"],
