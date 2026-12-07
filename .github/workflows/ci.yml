@@ -61,6 +61,46 @@ jobs:
           name: coverage
           path: coverage.json
 
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build and start the stack, waiting until it is healthy
+        run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: Check the app through its published port
+        run: curl --fail --silent --show-error http://localhost:8000/api/health
+      - name: Load seed data inside the container
+        run: docker compose exec -T app flask --app liftlog seed
+      - name: Check the image runs as a non-root user
+        run: test "$(docker compose exec -T app id -u)" != "0"
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes
+
+  devcontainer:
+    name: DevContainer
+    runs-on: ubuntu-latest
+    env:
+      # The Dev Containers CLI writes a generated Dockerfile to /tmp, and Compose builds with
+      # Buildx bake, which refuses to read files outside the project unless given a permission
+      # flag the CLI does not pass. This turns off only that file-read check, for this job.
+      BUILDX_BAKE_ENTITLEMENTS_FS: "0"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Build the DevContainer and run its setup commands
+        run: npx --yes @devcontainers/cli@0 up --workspace-folder .
+      - name: Run lint and the full test suite inside it
+        run: |
+          npx --yes @devcontainers/cli@0 exec --workspace-folder . ruff check .
+          npx --yes @devcontainers/cli@0 exec --workspace-folder . env REQUIRE_DB=1 pytest -q
+
   coverage-badge:
     name: Publish coverage badge
     needs: lint-and-test

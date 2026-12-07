@@ -17,7 +17,40 @@ Planned features:
 - Reusable workout templates
 - Progress page: personal records, weekly volume and streaks
 
-## Build and run
+## Run with Docker
+
+Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+```bash
+docker compose up --build
+docker compose exec app flask --app liftlog seed   # optional demo data
+```
+
+Open http://localhost:8000. This runs the production image (gunicorn, non-root user) with
+PostgreSQL 17. Migrations run on startup, and the database is kept in a Docker volume;
+`docker compose down --volumes` deletes it. Port 5432 is also published, so tests on your machine
+can use the `liftlog_test` database it creates.
+
+## Develop in a DevContainer
+
+Open the folder in VS Code with the Dev Containers extension and choose
+**Reopen in Container**. [.devcontainer](.devcontainer) builds a Python 3.12 container
+with the PostgreSQL client, starts PostgreSQL beside it, installs the dependencies, applies the
+migrations and loads the seed data. Then:
+
+```bash
+flask --app liftlog run --debug --host 0.0.0.0   # forwarded to http://localhost:5000
+pytest --cov
+```
+
+If the build stops with "additional privileges requested", set the environment variable
+`BUILDX_BAKE_ENTITLEMENTS_FS=0` and restart VS Code. Newer Docker versions block the Dockerfile
+that the Dev Containers tooling generates outside the project folder.
+
+CI builds both the Docker stack and the DevContainer on every pull request and runs the tests
+inside the DevContainer.
+
+## Build and run without Docker
 
 Requires Python 3.11 or newer.
 
@@ -30,7 +63,8 @@ flask --app liftlog seed         # optional: exercise catalog and a demo account
 flask --app liftlog run --debug
 ```
 
-Open http://localhost:5000. The app needs PostgreSQL; see [Database](#database).
+Open http://localhost:5000. The app needs PostgreSQL: run `docker compose up db`, or see
+[Database](#database).
 
 ## Database
 

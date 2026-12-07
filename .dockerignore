@@ -1,0 +1,16 @@
+.git
+.github
+.devcontainer
+.venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.coverage
+coverage.*
+htmlcov
+*.egg-info
+.env
+.env.*
+tests
+node_modules

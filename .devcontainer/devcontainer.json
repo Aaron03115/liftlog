@@ -1,0 +1,22 @@
+{
+  "name": "LiftLog",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/liftlog",
+  "shutdownAction": "stopCompose",
+  "forwardPorts": [5000, "db:5432"],
+  "portsAttributes": {
+    "5000": { "label": "LiftLog (flask run)" },
+    "db:5432": { "label": "PostgreSQL" }
+  },
+  "postCreateCommand": "pip install -e '.[dev]' && flask --app liftlog db upgrade && flask --app liftlog seed",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"],
+      "settings": {
+        "python.testing.pytestEnabled": true,
+        "[python]": { "editor.defaultFormatter": "charliermarsh.ruff" }
+      }
+    }
+  }
+}
