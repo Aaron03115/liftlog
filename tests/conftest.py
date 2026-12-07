@@ -2,11 +2,12 @@ import os
 import urllib.parse
 
 import pytest
+import redis
 from flask_migrate import downgrade, upgrade
 from sqlalchemy import create_engine, text
 from sqlalchemy.exc import OperationalError
 
-from liftlog import create_app
+from liftlog import cache, create_app
 from liftlog.db import db
 
 # Tests never touch the development database. Database tests use their own, and its name
@@ -14,14 +15,18 @@ from liftlog.db import db
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://liftlog:liftlog@localhost:5432/liftlog_test"
 )
-# CI sets REQUIRE_DB=1 so that a missing database fails the run instead of skipping tests.
+# Redis tests use their own logical database (not 0, the development one) and empty it.
+TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://localhost:6379/1")
+# CI sets these to 1 so that a missing service fails the run instead of skipping tests.
 REQUIRE_DB = os.environ.get("REQUIRE_DB") == "1"
+REQUIRE_REDIS = os.environ.get("REQUIRE_REDIS") == "1"
+# Every test app starts with caching off; Redis tests turn it on explicitly.
+BASE_SETTINGS = {"TESTING": True, "SECRET_KEY": "test-key", "REDIS_URL": None}
 
 
 @pytest.fixture()
 def client():
-    app = create_app({"TESTING": True, "SECRET_KEY": "test-key"})
-    return app.test_client()
+    return create_app(BASE_SETTINGS).test_client()
 
 
 def _database_reachable(url: str) -> bool:
@@ -47,9 +52,7 @@ def db_app():
             pytest.fail(message)
         pytest.skip(message)
 
-    app = create_app(
-        {"TESTING": True, "SECRET_KEY": "test-key", "SQLALCHEMY_DATABASE_URI": TEST_DATABASE_URL}
-    )
+    app = create_app({**BASE_SETTINGS, "SQLALCHEMY_DATABASE_URI": TEST_DATABASE_URL})
     with app.app_context():
         downgrade(revision="base")
         upgrade()
@@ -67,3 +70,25 @@ def database(db_app):
         tables = ", ".join(t.name for t in db.metadata.sorted_tables)
         db.session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))  # noqa: S608
         db.session.commit()
+
+
+@pytest.fixture()
+def redis_cache(database, db_app):
+    """Turn caching on for the database app, using an emptied test Redis database."""
+    if redis.Redis.from_url(TEST_REDIS_URL).connection_pool.connection_kwargs.get("db", 0) == 0:
+        pytest.exit("Refusing to use Redis database 0 for tests", returncode=2)
+    client = redis.Redis.from_url(TEST_REDIS_URL, socket_connect_timeout=1)
+    try:
+        client.ping()
+    except redis.RedisError:
+        message = f"Test Redis not reachable at {TEST_REDIS_URL}"
+        if REQUIRE_REDIS:
+            pytest.fail(message)
+        pytest.skip(message)
+    client.flushdb()
+    db_app.config["REDIS_URL"] = TEST_REDIS_URL
+    cache.init_app(db_app)
+    yield client
+    client.flushdb()
+    db_app.config["REDIS_URL"] = None
+    cache.init_app(db_app)

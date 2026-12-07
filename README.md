@@ -27,15 +27,26 @@ docker compose exec app flask --app liftlog seed   # optional demo data
 ```
 
 Open http://localhost:8000. This runs the production image (gunicorn, non-root user) with
-PostgreSQL 17. Migrations run on startup, and the database is kept in a Docker volume;
+PostgreSQL 17 and Redis 7. Migrations run on startup, and the database is kept in a Docker volume;
 `docker compose down --volumes` deletes it. Port 5432 is also published, so tests on your machine
 can use the `liftlog_test` database it creates.
+
+## Cache
+
+Each user's progress summary (personal records, weekly volume and streak) is cached in Redis
+for up to a day, in [progress.py](src/liftlog/progress.py). When a workout or set is saved, the
+summary for that user is deleted after the transaction commits, so the next request recalculates
+it. A summary from an earlier day is also recalculated, because the streak depends on today.
+
+Redis is optional. If `REDIS_URL` is unset (allowed in production) or Redis is down, the app
+calculates the summary on every request and logs a warning. `/api/health` reports the cache as
+`ok`, `unavailable` or `disabled`, and stays healthy either way.
 
 ## Develop in a DevContainer
 
 Open the folder in VS Code with the Dev Containers extension and choose
 **Reopen in Container**. [.devcontainer](.devcontainer) builds a Python 3.12 container
-with the PostgreSQL client, starts PostgreSQL beside it, installs the dependencies, applies the
+with the PostgreSQL client, starts PostgreSQL and Redis beside it, installs the dependencies, applies the
 migrations and loads the seed data. Then:
 
 ```bash
