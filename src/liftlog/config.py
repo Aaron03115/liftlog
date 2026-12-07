@@ -5,7 +5,8 @@ from collections.abc import Mapping
 from typing import Any
 
 ENVIRONMENTS = ("development", "production")
-DEV_SECRET_KEY = "development-only-key"
+# Placeholder for local development only; load_config() rejects it in production.
+DEV_SECRET_KEY = "development-only-key"  # noqa: S105
 
 
 def load_config(

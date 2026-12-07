@@ -1,5 +1,8 @@
 # LiftLog
 
+[![CI](https://github.com/Aaron03115/liftlog/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aaron03115/liftlog/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Aaron03115/liftlog/badges/coverage.json)](https://github.com/Aaron03115/liftlog/actions/workflows/ci.yml)
+
 A gym workout calendar: schedule workouts, log sets, and track your progress.
 
 ## Status
@@ -25,7 +28,18 @@ python -m pip install -e ".[dev]"
 flask --app liftlog run --debug
 ```
 
-Open http://localhost:5000. Run the tests with `pytest`.
+Open http://localhost:5000.
+
+## Tests and code quality
+
+```bash
+pytest --cov          # tests with branch coverage (fails below 90%)
+ruff check .          # lint
+ruff format .         # format
+```
+
+CI runs the same checks on every pull request and every push to `main`, and `main` only accepts
+pull requests that pass them. After each push to `main`, CI updates the coverage badge.
 
 ## Configuration
 

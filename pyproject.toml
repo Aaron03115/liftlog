@@ -10,7 +10,7 @@ requires-python = ">=3.11"
 dependencies = ["Flask>=3.1,<4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10"]
+dev = ["pytest>=8,<10", "pytest-cov>=6,<8", "ruff>=0.14,<1"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -20,3 +20,24 @@ liftlog = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.coverage.run]
+branch = true
+source = ["liftlog"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, bugbear, pyupgrade, security (bandit) and simplify rules
+select = ["E", "W", "F", "I", "B", "UP", "S", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# pytest uses plain asserts, and tests use fake secret keys
+"tests/**" = ["S101", "S105", "S106"]
