@@ -17,6 +17,12 @@ A gym workout calendar: schedule workouts, log sets, and track your progress.
 
 Planned work is tracked in [issues](https://github.com/Aaron03115/liftlog/issues).
 
+## Architecture
+
+[docs/architecture.md](docs/architecture.md) has Mermaid diagrams of the components, routes,
+data model, the set-logging and caching sequence, and the CI pipeline. A test fails if a route,
+table or column is missing from them.
+
 ## Run with Docker
 
 Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/).
@@ -43,6 +49,17 @@ can use the `liftlog_test` database it creates.
   dummy hash for unknown emails so the timing doesn't reveal it either.
 - Emails are trimmed and lowercased, so `Sam@Example.com` and `sam@example.com` are one account.
 - Session cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
+
+## Security scanning
+
+- **Dependabot** ([.github/dependabot.yml](.github/dependabot.yml)) opens weekly update PRs for
+  Python packages, GitHub Actions, and Docker images, and security-update PRs for vulnerable
+  dependencies.
+- **pip-audit** runs in CI and fails if an installed package has a known vulnerability.
+- **CodeQL** ([.github/workflows/codeql.yml](.github/workflows/codeql.yml)) scans the Python code
+  and the workflows on every PR, on `main`, and weekly. Results are under Security > Code scanning.
+- **Secret scanning** with push protection is on for the repository, so GitHub blocks pushes
+  that contain recognized credentials.
 
 ## Cache
 
