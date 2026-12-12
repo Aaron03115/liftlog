@@ -21,7 +21,13 @@ TEST_REDIS_URL = os.environ.get("TEST_REDIS_URL", "redis://localhost:6379/1")
 REQUIRE_DB = os.environ.get("REQUIRE_DB") == "1"
 REQUIRE_REDIS = os.environ.get("REQUIRE_REDIS") == "1"
 # Every test app starts with caching off; Redis tests turn it on explicitly.
-BASE_SETTINGS = {"TESTING": True, "SECRET_KEY": "test-key", "REDIS_URL": None}
+# CSRF tokens are turned off for most tests; test_auth.py checks they are enforced.
+BASE_SETTINGS = {
+    "TESTING": True,
+    "SECRET_KEY": "test-key",
+    "REDIS_URL": None,
+    "WTF_CSRF_ENABLED": False,
+}
 
 
 @pytest.fixture()
@@ -92,3 +98,9 @@ def redis_cache(database, db_app):
     client.flushdb()
     db_app.config["REDIS_URL"] = None
     cache.init_app(db_app)
+
+
+@pytest.fixture()
+def web(database, db_app):
+    """A browser-like client for the database app."""
+    return db_app.test_client()

@@ -1,0 +1,17 @@
+{# Renders one labelled field with its errors linked for screen readers. #}
+{% macro field(f, autocomplete=None) %}
+  {% set error_id = f.id ~ "-error" %}
+  <div class="field">
+    {{ f.label() }}
+    {{ f(autocomplete=autocomplete, **({"aria-invalid": "true", "aria-describedby": error_id} if f.errors else {})) }}
+    {% if f.errors %}
+      <p class="field-error" id="{{ error_id }}">{{ f.errors | join(" ") }}</p>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro form_errors(form) %}
+  {% if form.form_errors %}
+    <div class="alert alert-error" role="alert">{{ form.form_errors | join(" ") }}</div>
+  {% endif %}
+{% endmacro %}

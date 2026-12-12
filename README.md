@@ -31,6 +31,19 @@ PostgreSQL 17 and Redis 7. Migrations run on startup, and the database is kept i
 `docker compose down --volumes` deletes it. Port 5432 is also published, so tests on your machine
 can use the `liftlog_test` database it creates.
 
+## Accounts and security
+
+[auth.py](src/liftlog/auth.py) handles sign up, log in and log out with Flask sessions.
+
+- Passwords are hashed with Werkzeug's scrypt and never stored or logged as text.
+- Every form submission needs a CSRF token (Flask-WTF), including log out, which is POST only.
+- Logging in clears the old session (no session fixation), and the `next` redirect only accepts
+  paths on this site (no open redirects).
+- A failed login says "Incorrect email or password." whether or not the email exists, and checks a
+  dummy hash for unknown emails so the timing doesn't reveal it either.
+- Emails are trimmed and lowercased, so `Sam@Example.com` and `sam@example.com` are one account.
+- Session cookies are `HttpOnly` and `SameSite=Lax`, and `Secure` in production.
+
 ## Cache
 
 Each user's progress summary (personal records, weekly volume and streak) is cached in Redis

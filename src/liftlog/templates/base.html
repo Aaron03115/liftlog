@@ -4,8 +4,32 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}LiftLog{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
   </head>
   <body>
-    <main>{% block content %}{% endblock %}</main>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <nav class="nav" aria-label="Main">
+        <a class="brand" href="{{ url_for('pages.index') }}">LiftLog</a>
+        <div class="nav-links">
+          {% if g.user %}
+            <span class="nav-user">{{ g.user.display_name }}</span>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="link-button">Log out</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('auth.login') }}">Log in</a>
+            <a class="button button-small" href="{{ url_for('auth.signup') }}">Sign up</a>
+          {% endif %}
+        </div>
+      </nav>
+    </header>
+    <main id="main" class="container">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ category }}" role="status">{{ message }}</div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
   </body>
 </html>

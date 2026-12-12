@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_form.html" import field, form_errors %}
+{% block title %}Log in · LiftLog{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Log in</h1>
+  {{ form_errors(form) }}
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.email, "email") }}
+    {{ field(form.password, "current-password") }}
+    <button type="submit" class="button">Log in</button>
+  </form>
+  <p>New here? <a href="{{ url_for('auth.signup') }}">Create an account</a></p>
+</section>
+{% endblock %}
