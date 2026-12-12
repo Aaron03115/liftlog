@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_form.html" import field %}
+{% from "workouts/_status.html" import status_badge with context %}
+{% block title %}{{ workout.title }} · LiftLog{% endblock %}
+{% block content %}
+{% set unit = g.user.weight_unit %}
+<p><a href="{{ url_for('workouts.calendar', month=workout.scheduled_on.strftime('%Y-%m')) }}">← Back to calendar</a></p>
+<div class="page-header">
+  <div>
+    <h1>{{ workout.title }}</h1>
+    <p class="subtle">
+      <time datetime="{{ workout.scheduled_on.isoformat() }}">{{ workout.scheduled_on.strftime("%A, %B") }} {{ workout.scheduled_on.day }}, {{ workout.scheduled_on.year }}</time>
+      · {{ status_badge(workout.effective_status(today)) }}
+    </p>
+  </div>
+</div>
+{% if workout.notes %}<p class="notes">{{ workout.notes }}</p>{% endif %}
+
+<section id="sets" class="card">
+  <h2>Sets</h2>
+  {% if workout.sets %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">#</th><th scope="col">Exercise</th><th scope="col">Reps</th><th scope="col">Weight</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody>
+          {% for s in workout.sets %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ s.exercise.name }}</td>
+              <td>{{ s.reps }}</td>
+              <td>{{ show_weight(s.weight_kg, unit) }}</td>
+              <td>
+                <form method="post" action="{{ url_for('workouts.delete_set', workout_id=workout.id, set_id=s.id) }}" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="link-button" aria-label="Delete set {{ loop.index }}, {{ s.exercise.name }}">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-note">No sets logged yet.</p>
+  {% endif %}
+
+  <h3>Log a set</h3>
+  <form method="post" action="{{ url_for('workouts.add_set', workout_id=workout.id) }}" class="set-form" novalidate>
+    {{ set_form.hidden_tag() }}
+    {{ field(set_form.exercise_id) }}
+    {{ field(set_form.reps) }}
+    <div class="field">
+      {{ set_form.weight.label(text="Weight (" ~ unit ~ ")") }}
+      {{ set_form.weight(inputmode="decimal", **({"aria-invalid": "true", "aria-describedby": "set-weight-error"} if set_form.weight.errors else {})) }}
+      {% if set_form.weight.errors %}<p class="field-error" id="set-weight-error">{{ set_form.weight.errors | join(" ") }}</p>{% endif %}
+    </div>
+    <button type="submit" class="button">Add set</button>
+  </form>
+
+  <details class="subsection">
+    <summary>Exercise not listed? Add your own</summary>
+    <form method="post" action="{{ url_for('workouts.add_exercise') }}" novalidate>
+      {{ exercise_form.hidden_tag() }}
+      <input type="hidden" name="next" value="{{ url_for('workouts.workout_detail', workout_id=workout.id) }}#sets">
+      {{ field(exercise_form.name) }}
+      {{ field(exercise_form.muscle_group) }}
+      <button type="submit" class="button button-secondary">Add exercise</button>
+    </form>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Edit workout</h2>
+  <form method="post" action="{{ url_for('workouts.edit_workout', workout_id=workout.id) }}" novalidate>
+    {{ edit_form.hidden_tag() }}
+    {{ field(edit_form.title) }}
+    {{ field(edit_form.scheduled_on) }}
+    {{ field(edit_form.status) }}
+    {{ field(edit_form.notes) }}
+    <button type="submit" class="button">Save changes</button>
+  </form>
+  <form method="post" action="{{ url_for('workouts.delete_workout', workout_id=workout.id) }}" class="danger-zone">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="button button-danger">Delete workout</button>
+  </form>
+</section>
+{% endblock %}

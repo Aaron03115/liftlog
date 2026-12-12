@@ -1,6 +1,6 @@
 """Public pages and the health check."""
 
-from flask import Blueprint, current_app, jsonify, render_template
+from flask import Blueprint, current_app, g, jsonify, render_template
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -12,8 +12,11 @@ bp = Blueprint("pages", __name__)
 
 @bp.get("/")
 def index():
-    """Show the landing page."""
-    return render_template("index.html")
+    """The landing page, or the logged-in user's dashboard."""
+    from liftlog.workouts import upcoming_workouts  # avoids a circular import at startup
+
+    upcoming = upcoming_workouts() if g.user is not None else []
+    return render_template("index.html", upcoming=upcoming)
 
 
 @bp.get("/api/health")

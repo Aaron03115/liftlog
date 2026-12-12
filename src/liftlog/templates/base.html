@@ -13,6 +13,8 @@
         <a class="brand" href="{{ url_for('pages.index') }}">LiftLog</a>
         <div class="nav-links">
           {% if g.user %}
+            <a href="{{ url_for('workouts.calendar') }}">Calendar</a>
+            <a href="{{ url_for('workouts.progress_page') }}">Progress</a>
             <span class="nav-user">{{ g.user.display_name }}</span>
             <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

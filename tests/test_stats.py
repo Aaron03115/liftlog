@@ -23,7 +23,7 @@ def logged(day, exercise="Bench Press", reps=5, kg="100"):
 
 @pytest.mark.parametrize(
     ("kg", "reps", "expected"),
-    [("100", 1, "100.0"), ("100", 5, "116.7"), ("60", 10, "80.0"), ("62.5", 8, "79.2")],
+    [("100", 1, "100.00"), ("100", 5, "116.67"), ("60", 10, "80.00"), ("62.5", 8, "79.17")],
 )
 def test_estimated_one_rep_max(kg, reps, expected):
     assert estimated_one_rep_max(Decimal(kg), reps) == Decimal(expected)
@@ -37,15 +37,15 @@ def test_estimated_one_rep_max_rejects_zero_reps():
 def test_personal_records_keep_the_best_estimate_per_exercise():
     records = personal_records(
         [
-            logged(dt.date(2026, 11, 1), reps=5, kg="100"),  # 116.7
-            logged(dt.date(2026, 11, 8), reps=1, kg="115"),  # 115.0, heavier but lower
-            logged(dt.date(2026, 11, 15), reps=8, kg="95"),  # 120.3, the record
+            logged(dt.date(2026, 11, 1), reps=5, kg="100"),  # 116.67
+            logged(dt.date(2026, 11, 8), reps=1, kg="115"),  # 115.00, heavier but lower
+            logged(dt.date(2026, 11, 15), reps=8, kg="95"),  # 120.33, the record
             logged(dt.date(2026, 11, 3), exercise="Back Squat", reps=5, kg="140"),
         ]
     )
     assert [(r.exercise, r.estimated_1rm_kg, r.day) for r in records] == [
-        ("Back Squat", Decimal("163.3"), dt.date(2026, 11, 3)),
-        ("Bench Press", Decimal("120.3"), dt.date(2026, 11, 15)),
+        ("Back Squat", Decimal("163.33"), dt.date(2026, 11, 3)),
+        ("Bench Press", Decimal("120.33"), dt.date(2026, 11, 15)),
     ]
 
 

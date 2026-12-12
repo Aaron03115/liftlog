@@ -1,4 +1,7 @@
-"""Development seed data: the exercise catalog and a demo account with sample workouts."""
+"""Development seed data: a demo account with sample workouts.
+
+The exercise catalog comes from migration 0002; seeding adds any that are missing.
+"""
 
 import datetime as dt
 from decimal import Decimal
@@ -8,27 +11,9 @@ from flask import current_app
 from flask.cli import with_appcontext
 from werkzeug.security import generate_password_hash
 
+from liftlog.catalog import CATALOG
 from liftlog.db import db
 from liftlog.models import Exercise, User, Workout, WorkoutSet
-
-CATALOG = [
-    ("Back Squat", "Legs"),
-    ("Front Squat", "Legs"),
-    ("Romanian Deadlift", "Legs"),
-    ("Leg Press", "Legs"),
-    ("Deadlift", "Back"),
-    ("Pull-Up", "Back"),
-    ("Barbell Row", "Back"),
-    ("Lat Pulldown", "Back"),
-    ("Bench Press", "Chest"),
-    ("Incline Dumbbell Press", "Chest"),
-    ("Push-Up", "Chest"),
-    ("Overhead Press", "Shoulders"),
-    ("Lateral Raise", "Shoulders"),
-    ("Barbell Curl", "Arms"),
-    ("Triceps Pushdown", "Arms"),
-    ("Plank", "Core"),
-]
 
 DEMO_EMAIL = "demo@liftlog.test"
 # Development-only account; seeding refuses to run in production.

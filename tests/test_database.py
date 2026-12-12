@@ -188,3 +188,25 @@ def test_seed_command_fails_cleanly_outside_development(database, db_app):
         db_app.config["APP_ENV"] = "development"
     assert result.exit_code == 1
     assert "only be loaded in development" in result.output
+
+
+def test_catalog_migration_skips_existing_names_and_keeps_logged_exercises(database, db_app):
+    from flask_migrate import downgrade, upgrade
+
+    downgrade(revision="0001")
+    database.session.add(Exercise(name="Bench Press", muscle_group="Chest"))
+    database.session.commit()
+
+    upgrade()  # must not fail on, or duplicate, the existing Bench Press
+    names = database.session.scalars(database.select(Exercise.name)).all()
+    assert sorted(names) == sorted(name for name, _ in CATALOG)
+
+    user = make_user(database)
+    squat = database.session.scalar(database.select(Exercise).filter_by(name="Back Squat"))
+    workout = make_workout(database, user)
+    workout.sets.append(WorkoutSet(exercise=squat, position=1, reps=5, weight_kg=Decimal(100)))
+    database.session.commit()
+
+    downgrade(revision="0001")  # removes the catalog, except what has been logged
+    assert database.session.scalars(database.select(Exercise.name)).all() == ["Back Squat"]
+    upgrade()

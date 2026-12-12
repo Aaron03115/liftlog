@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "workouts/_status.html" import status_badge with context %}
+{% block title %}{{ month_start.strftime("%B %Y") }} · LiftLog{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ month_start.strftime("%B %Y") }}</h1>
+  <nav class="month-nav" aria-label="Change month">
+    <a href="{{ url_for('workouts.calendar', month=prev_month.strftime('%Y-%m')) }}" rel="prev">
+      <span aria-hidden="true">←</span> {{ prev_month.strftime("%B") }}</a>
+    <a href="{{ url_for('workouts.calendar') }}">This month</a>
+    <a href="{{ url_for('workouts.calendar', month=next_month.strftime('%Y-%m')) }}" rel="next">
+      {{ next_month.strftime("%B") }} <span aria-hidden="true">→</span></a>
+  </nav>
+  <a class="button" href="{{ url_for('workouts.new_workout') }}">Plan a workout</a>
+</div>
+
+{% if not has_workouts %}
+  <p class="empty-note">No workouts in {{ month_start.strftime("%B") }} yet. Use “Plan a workout” or a day’s + button.</p>
+{% endif %}
+
+<div class="calendar">
+  <div class="weekdays" aria-hidden="true">
+    {% for name in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] %}<div>{{ name }}</div>{% endfor %}
+  </div>
+  <ol class="days">
+    {% for week in weeks %}{% for day in week %}
+      {% set items = by_day.get(day, []) %}
+      <li class="day{% if day.month != month_start.month %} other-month{% endif %}{% if day == today %} is-today{% endif %}{% if not items %} is-empty{% endif %}">
+        <div class="day-head">
+          <time datetime="{{ day.isoformat() }}"><span class="weekday-name">{{ day.strftime("%a") }}, {{ day.strftime("%b") }} </span>{{ day.day }}</time>
+          {% if day == today %}<span class="today-badge">Today</span>{% endif %}
+          <a class="add-day" href="{{ url_for('workouts.new_workout', date=day.isoformat()) }}"
+             aria-label="Plan a workout on {{ day.strftime('%A, %B') }} {{ day.day }}">+</a>
+        </div>
+        {% for w in items %}
+          {% set status = w.effective_status(today) %}
+          <a class="workout-chip chip-{{ status }}" href="{{ url_for('workouts.workout_detail', workout_id=w.id) }}">
+            <span class="chip-title">{{ w.title }}</span> {{ status_badge(status) }}
+          </a>
+        {% endfor %}
+      </li>
+    {% endfor %}{% endfor %}
+  </ol>
+</div>
+{% endblock %}

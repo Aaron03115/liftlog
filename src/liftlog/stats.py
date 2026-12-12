@@ -36,15 +36,16 @@ def format_kg(value: Decimal) -> str:
 
 
 def estimated_one_rep_max(weight_kg: Decimal, reps: int) -> Decimal:
-    """Epley estimate of the most weight that could be lifted once, rounded to 0.1 kg.
+    """Epley estimate of the most weight that could be lifted once, to 0.01 kg.
 
-    A single rep is its own one-rep max.
+    A single rep is its own one-rep max. Pages round for display, after any conversion to
+    pounds; rounding to 0.1 kg here first would show 225 lb x 5 as 262.6 lb, not 262.5.
     """
     if reps < 1:
         raise ValueError("reps must be at least 1")
     if reps == 1:
-        return weight_kg.quantize(Decimal("0.1"))
-    return (weight_kg * (1 + Decimal(reps) / 30)).quantize(Decimal("0.1"))
+        return weight_kg.quantize(Decimal("0.01"))
+    return (weight_kg * (1 + Decimal(reps) / 30)).quantize(Decimal("0.01"))
 
 
 def personal_records(sets: Iterable[LoggedSet]) -> list[PersonalRecord]:

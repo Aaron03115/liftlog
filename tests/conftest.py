@@ -46,9 +46,19 @@ def _database_reachable(url: str) -> bool:
         engine.dispose()
 
 
+def _empty_tables() -> None:
+    tables = ", ".join(t.name for t in db.metadata.sorted_tables)
+    db.session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))  # noqa: S608
+    db.session.commit()
+
+
 @pytest.fixture(scope="session")
 def db_app():
-    """An app on a freshly migrated test database: downgraded to empty, then upgraded."""
+    """An app on a freshly migrated test database: downgraded to empty, then upgraded.
+
+    Data that migrations add (the exercise catalog) is then removed, so every test starts
+    from empty tables and creates exactly what it needs.
+    """
     name = urllib.parse.urlparse(TEST_DATABASE_URL).path.lstrip("/")
     if not name.endswith("_test"):
         pytest.exit(f"Refusing to use database '{name}': its name must end in _test", returncode=2)
@@ -62,6 +72,7 @@ def db_app():
     with app.app_context():
         downgrade(revision="base")
         upgrade()
+        _empty_tables()
     yield app
     with app.app_context():
         db.engine.dispose()
@@ -73,9 +84,7 @@ def database(db_app):
     with db_app.app_context():
         yield db
         db.session.rollback()
-        tables = ", ".join(t.name for t in db.metadata.sorted_tables)
-        db.session.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))  # noqa: S608
-        db.session.commit()
+        _empty_tables()
 
 
 @pytest.fixture()

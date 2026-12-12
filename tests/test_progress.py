@@ -58,11 +58,11 @@ def test_summary_counts_only_completed_workouts(lifter):
     summary = progress.compute_progress(lifter.id, TODAY)
     assert summary["completed_workouts"] == 1
     assert summary["weekly_streak"] == 1
-    # 100 kg x 5 (est. 116.7) beats 90 kg x 8 (est. 114.0); the skipped 200 kg single is ignored.
+    # 100 kg x 5 (est. 116.67) beats 90 kg x 8 (est. 114.00); the skipped 200 kg single is ignored.
     assert summary["personal_records"] == [
         {
             "exercise": "Bench Press",
-            "estimated_1rm_kg": "116.7",
+            "estimated_1rm_kg": "116.67",
             "weight_kg": "100",
             "reps": 5,
             "day": "2026-12-02",
