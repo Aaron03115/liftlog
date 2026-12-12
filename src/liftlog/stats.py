@@ -25,6 +25,16 @@ class PersonalRecord:
     day: dt.date
 
 
+def format_kg(value: Decimal) -> str:
+    """Kilograms as text without trailing zeros: 100.00 -> "100", 62.50 -> "62.5".
+
+    PostgreSQL returns NUMERIC(6,2) values with two decimals, which would otherwise
+    leak into the cache and the page.
+    """
+    text = f"{value:f}"
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
 def estimated_one_rep_max(weight_kg: Decimal, reps: int) -> Decimal:
     """Epley estimate of the most weight that could be lifted once, rounded to 0.1 kg.
 

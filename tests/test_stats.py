@@ -6,6 +6,7 @@ import pytest
 from liftlog.stats import (
     LoggedSet,
     estimated_one_rep_max,
+    format_kg,
     personal_records,
     week_start,
     weekly_streak,
@@ -96,3 +97,19 @@ def test_weekly_volume_fills_empty_weeks_and_ignores_older_or_future_sets():
 )
 def test_weekly_streak(days, expected):
     assert weekly_streak(days, TODAY) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        ("100.00", "100"),
+        ("62.50", "62.5"),
+        ("116.7", "116.7"),
+        ("0.00", "0"),
+        ("1220.0000", "1220"),
+        ("100", "100"),
+        ("1E+2", "100"),
+    ],
+)
+def test_format_kg_drops_trailing_zeros(value, expected):
+    assert format_kg(Decimal(value)) == expected

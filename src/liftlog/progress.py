@@ -38,15 +38,15 @@ def compute_progress(user_id: int, today: dt.date) -> dict[str, Any]:
         "personal_records": [
             {
                 "exercise": r.exercise,
-                "estimated_1rm_kg": str(r.estimated_1rm_kg),
-                "weight_kg": str(r.weight_kg),
+                "estimated_1rm_kg": stats.format_kg(r.estimated_1rm_kg),
+                "weight_kg": stats.format_kg(r.weight_kg),
                 "reps": r.reps,
                 "day": r.day.isoformat(),
             }
             for r in stats.personal_records(sets)
         ],
         "weekly_volume_kg": [
-            {"week_start": start.isoformat(), "volume_kg": str(volume)}
+            {"week_start": start.isoformat(), "volume_kg": stats.format_kg(volume)}
             for start, volume in stats.weekly_volume(sets, today)
         ],
         "weekly_streak": stats.weekly_streak(completed_days, today),
