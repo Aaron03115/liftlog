@@ -15,11 +15,13 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install .
 
+COPY --chmod=755 docker/start.sh /usr/local/bin/start-liftlog
+
 USER app
 EXPOSE 8000
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
     CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/api/health', timeout=4)"
 
-# Hosting platforms set PORT; locally it defaults to 8000.
-CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT} --workers 2 --access-logfile - 'liftlog:create_app()'"]
+# Hosting platforms set PORT; locally it defaults to 8000. See docker/start.sh.
+CMD ["start-liftlog"]

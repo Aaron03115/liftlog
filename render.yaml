@@ -14,14 +14,13 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     autoDeployTrigger: "off"
-    # The free plan has no pre-deploy step, so migrations run just before the server starts.
-    # Alembic only applies migrations that haven't run yet.
-    dockerCommand: >-
-      sh -c "flask --app liftlog db upgrade &&
-      exec gunicorn --bind 0.0.0.0:$PORT --workers 2 --access-logfile - 'liftlog:create_app()'"
+    # Starts with the image's own command, docker/start.sh. The free plan has no pre-deploy
+    # step, so RUN_MIGRATIONS makes it apply new migrations just before the server starts.
     envVars:
       - key: APP_ENV
         value: production
+      - key: RUN_MIGRATIONS
+        value: "1"
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL

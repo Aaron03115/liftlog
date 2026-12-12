@@ -50,7 +50,7 @@ def test_health_reports_the_running_version():
     [
         'autoDeployTrigger: "off"',  # CI deploys, only after checks pass
         "healthCheckPath: /api/health",
-        "flask --app liftlog db upgrade &&",  # migrations before serving
+        'key: RUN_MIGRATIONS\n        value: "1"',  # migrations before serving
         "value: production",
         "generateValue: true",  # a random SECRET_KEY, never committed
         'postgresMajorVersion: "17"',  # same as development and CI
@@ -58,3 +58,8 @@ def test_health_reports_the_running_version():
 )
 def test_blueprint_keeps_its_safety_settings(line):
     assert line in BLUEPRINT
+
+
+def test_blueprint_uses_the_images_own_start_command():
+    # Render runs dockerCommand without a shell, which broke a quoted `sh -c "..."` command.
+    assert "dockerCommand" not in BLUEPRINT
