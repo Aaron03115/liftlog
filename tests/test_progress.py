@@ -86,7 +86,7 @@ def test_logging_a_set_clears_the_cached_summary(lifter, redis_cache, database):
 
     assert not redis_cache.exists(progress.cache_key(lifter.id))
     record = progress.get_progress(lifter.id, TODAY)["personal_records"][0]
-    assert record["estimated_1rm_kg"] == "132.0"
+    assert record["estimated_1rm_kg"] == "132"  # 120 kg x 3
 
 
 def test_rolled_back_changes_keep_the_cache(lifter, redis_cache, database):
