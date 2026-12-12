@@ -7,8 +7,9 @@ from typing import Any
 ENVIRONMENTS = ("development", "production")
 # Placeholder for local development only; load_config() rejects it in production.
 DEV_SECRET_KEY = "development-only-key"  # noqa: S105
-# Local development database; docker-compose.yml and .env.sample use the same values.
+# Local development services; docker-compose.yml and .env.sample use the same values.
 DEV_DATABASE_URL = "postgresql+psycopg://liftlog:liftlog@localhost:5432/liftlog"
+DEV_REDIS_URL = "redis://localhost:6379/0"
 
 
 def normalize_database_url(url: str) -> str:
@@ -46,6 +47,8 @@ def load_config(
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": is_production,
         "SQLALCHEMY_DATABASE_URI": database_url and normalize_database_url(database_url),
+        # Optional in production: without it the app runs uncached.
+        "REDIS_URL": env.get("REDIS_URL") or (None if is_production else DEV_REDIS_URL),
         # Reconnect if the database closed an idle connection (common on hosted databases),
         # and give up connecting after 5 seconds so health checks and requests don't hang.
         "SQLALCHEMY_ENGINE_OPTIONS": {

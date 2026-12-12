@@ -1,6 +1,6 @@
 import pytest
 
-from liftlog.config import DEV_DATABASE_URL, DEV_SECRET_KEY, load_config
+from liftlog.config import DEV_DATABASE_URL, DEV_REDIS_URL, DEV_SECRET_KEY, load_config
 
 
 def test_development_works_without_any_configuration():
@@ -57,3 +57,15 @@ def test_development_has_a_default_database():
 def test_production_requires_a_database_url():
     with pytest.raises(RuntimeError, match="DATABASE_URL"):
         load_config(environ={"APP_ENV": "production", "SECRET_KEY": "real"})
+
+
+def test_redis_defaults_to_local_in_development():
+    assert load_config(environ={})["REDIS_URL"] == DEV_REDIS_URL
+
+
+def test_redis_is_optional_in_production():
+    environ = {"APP_ENV": "production", "SECRET_KEY": "real", "DATABASE_URL": "postgresql://h/d"}
+    assert load_config(environ=environ)["REDIS_URL"] is None
+    assert load_config(environ={**environ, "REDIS_URL": "rediss://h:6380"})["REDIS_URL"] == (
+        "rediss://h:6380"
+    )

@@ -6,7 +6,8 @@ from typing import Any
 
 from flask import Flask
 
-from liftlog import models  # noqa: F401  (registers the tables for migrations)
+# models and progress are imported for their side effects: tables, and cache-invalidation events.
+from liftlog import cache, models, progress  # noqa: F401
 from liftlog.config import load_config
 from liftlog.db import db, migrate
 from liftlog.pages import bp as pages_bp
@@ -21,6 +22,7 @@ def create_app(overrides: Mapping[str, Any] | None = None) -> Flask:
     app.config.update(load_config(overrides))
     db.init_app(app)
     migrate.init_app(app, db, directory=str(MIGRATIONS_DIR))
+    cache.init_app(app)
     app.register_blueprint(pages_bp)
     app.cli.add_command(seed_command)
     return app
