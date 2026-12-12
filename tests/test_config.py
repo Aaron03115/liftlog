@@ -69,3 +69,15 @@ def test_redis_is_optional_in_production():
     assert load_config(environ={**environ, "REDIS_URL": "rediss://h:6380"})["REDIS_URL"] == (
         "rediss://h:6380"
     )
+
+
+@pytest.mark.parametrize(
+    ("environ", "expected"),
+    [
+        ({}, None),
+        ({"RENDER_GIT_COMMIT": "abc123"}, "abc123"),
+        ({"RENDER_GIT_COMMIT": "abc123", "APP_VERSION": "v1.2"}, "v1.2"),
+    ],
+)
+def test_version_comes_from_app_version_then_render(environ, expected):
+    assert load_config(environ=environ)["APP_VERSION"] == expected

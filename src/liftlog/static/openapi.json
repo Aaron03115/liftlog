@@ -70,7 +70,8 @@
                 "example": {
                   "status": "ok",
                   "database": "ok",
-                  "cache": "ok"
+                  "cache": "ok",
+                  "version": "1b7975b2c4e0d8a3f6b1e9c7d5a2f4e8b0c6d3a1"
                 }
               }
             }
@@ -85,7 +86,8 @@
                 "example": {
                   "status": "error",
                   "database": "unreachable",
-                  "cache": "ok"
+                  "cache": "ok",
+                  "version": "1b7975b2c4e0d8a3f6b1e9c7d5a2f4e8b0c6d3a1"
                 }
               }
             }
@@ -1037,7 +1039,8 @@
         "required": [
           "status",
           "database",
-          "cache"
+          "cache",
+          "version"
         ],
         "properties": {
           "status": {
@@ -1062,6 +1065,13 @@
               "disabled"
             ],
             "description": "`disabled` when no REDIS_URL is set."
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The commit SHA that is running, or null when not set (local development)."
           }
         }
       }

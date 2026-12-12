@@ -127,6 +127,43 @@ jobs:
           npx --yes @devcontainers/cli@0 exec --workspace-folder . ruff check .
           npx --yes @devcontainers/cli@0 exec --workspace-folder . env REQUIRE_DB=1 REQUIRE_REDIS=1 pytest -q
 
+  deploy:
+    name: Deploy
+    # Only commits on main that passed every check reach production.
+    needs: [lint-and-test, dependency-audit, docker, devcontainer]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.RENDER_APP_URL }}
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: true  # a newer commit's deploy replaces an older one
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that deployment is configured
+        id: config
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ] || [ -z "$APP_URL" ]; then
+            echo "::warning::Set the RENDER_DEPLOY_HOOK_URL secret and RENDER_APP_URL variable to deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Ask Render to deploy this exact commit
+        if: steps.config.outputs.ready == 'true'
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error --output /dev/null -X POST "${DEPLOY_HOOK}&ref=${GITHUB_SHA}"
+      - name: Wait until the commit is live and healthy
+        if: steps.config.outputs.ready == 'true'
+        env:
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+        run: python3 scripts/wait_for_deploy.py "$APP_URL" "$GITHUB_SHA"
+
   coverage-badge:
     name: Publish coverage badge
     needs: lint-and-test
