@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}API documentation · LiftLog{% endblock %}
+{% block content %}
+<h1>API documentation</h1>
+<p>{{ spec.info.description | inline_code }}</p>
+<p>Machine-readable version: <a href="{{ url_for('pages.openapi_json') }}">OpenAPI 3.1 JSON</a>.</p>
+
+<nav aria-labelledby="api-contents">
+  <h2 id="api-contents">Routes</h2>
+  <ul class="api-index">
+    {% for op in operations %}
+    <li><a href="#{{ op.anchor }}"><code>{{ op.method }} {{ op.path }}</code></a> {{ op.summary }}</li>
+    {% endfor %}
+  </ul>
+</nav>
+
+{% for op in operations %}
+<section class="api-op" id="{{ op.anchor }}" aria-labelledby="{{ op.anchor }}-title">
+  <h2 id="{{ op.anchor }}-title"><code>{{ op.method }} {{ op.path }}</code></h2>
+  <p><strong>{{ op.summary }}.</strong> {{ op.description | inline_code }}</p>
+  <p class="subtle">{{ "Requires login." if op.login else "No login needed." }}</p>
+
+  {% if op.parameters %}
+  <table>
+    <caption>Parameters</caption>
+    <thead><tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Description</th></tr></thead>
+    <tbody>
+    {% for p in op.parameters %}
+      <tr><td><code>{{ p.name }}</code></td><td>{{ p.in }}</td><td>{{ p.description | inline_code }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if op.fields %}
+  <table>
+    <caption>Form fields</caption>
+    <thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+    {% for f in op.fields %}
+      <tr>
+        <td><code>{{ f.name }}</code></td>
+        <td>{{ f.type }}</td>
+        <td>{{ "Yes" if f.required else "No" }}</td>
+        <td>
+          {{ (f.description or "") | inline_code }}
+          {% if f.enum %}One of: {{ f.enum | join(", ") }}.{% endif %}
+          {% if f.minLength %}At least {{ f.minLength }} characters.{% endif %}
+          {% if f.maxLength %}Up to {{ f.maxLength }} characters.{% endif %}
+          {% if f.minimum is defined and f.maximum is defined %}{{ f.minimum }} to {{ f.maximum }}.{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <table>
+    <caption>Responses</caption>
+    <thead><tr><th scope="col">Status</th><th scope="col">Meaning</th></tr></thead>
+    <tbody>
+    {% for code, description in op.responses %}
+      <tr><td>{{ code }}</td><td>{{ description | inline_code }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endfor %}
+{% endblock %}

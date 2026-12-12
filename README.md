@@ -23,6 +23,15 @@ Planned work is tracked in [issues](https://github.com/Aaron03115/liftlog/issues
 data model, the set-logging and caching sequence, and the CI pipeline. A test fails if a route,
 table or column is missing from them.
 
+## API documentation
+
+Every route is described in OpenAPI 3.1 at
+[src/liftlog/static/openapi.json](src/liftlog/static/openapi.json). The running app serves it at
+`/api/openapi.json`, and a readable version at `/api/docs`. Most routes are HTML pages and form
+posts; `/api/health` returns JSON. `tests/test_api_docs.py` validates the spec and fails if it
+doesn't list exactly the app's routes and methods, or if the health check's JSON doesn't match
+its schema.
+
 ## Run with Docker
 
 Requires [Docker Desktop](https://www.docker.com/products/docker-desktop/).

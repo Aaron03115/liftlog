@@ -201,3 +201,10 @@ th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--borde
   .set-form .button { width: 100%; }
   .nav { flex-wrap: wrap; }
 }
+
+/* API documentation */
+.api-index { columns: 2 22rem; padding-left: 1.2rem; }
+.api-op { border-top: 1px solid var(--border); margin-top: 2rem; padding-top: 1rem; }
+.api-op table { margin-bottom: 1rem; }
+.api-op caption { text-align: left; font-weight: 600; padding-bottom: 0.25rem; }
+.api-op h2 code { overflow-wrap: anywhere; }
