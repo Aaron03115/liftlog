@@ -3,7 +3,9 @@
   {% set error_id = f.id ~ "-error" %}
   <div class="field">
     {{ f.label() }}
-    {{ f(autocomplete=autocomplete, **({"aria-invalid": "true", "aria-describedby": error_id} if f.errors else {})) }}
+    {% set attrs = {"aria-invalid": "true", "aria-describedby": error_id} if f.errors else {} %}
+    {% if autocomplete %}{% set attrs = dict(attrs, autocomplete=autocomplete) %}{% endif %}
+    {{ f(**attrs) }}
     {% if f.errors %}
       <p class="field-error" id="{{ error_id }}">{{ f.errors | join(" ") }}</p>
     {% endif %}
