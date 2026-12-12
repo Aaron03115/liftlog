@@ -1,0 +1,1070 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "LiftLog",
+    "version": "0.1.0",
+    "description": "LiftLog is a server-rendered web app: most routes return HTML pages or accept HTML form posts and redirect. `/api/health` returns JSON. All POST forms need the `csrf_token` from the page that shows the form; a missing or wrong token gets a 400. Routes that need an account use the `session` cookie set at login, and redirect to `/login?next=...` without it. A workout or set that belongs to another user gets a 404, as if it didn't exist."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "pages",
+      "description": "Landing page, dashboard and health check"
+    },
+    {
+      "name": "auth",
+      "description": "Accounts"
+    },
+    {
+      "name": "workouts",
+      "description": "Calendar, workouts, sets, exercises and progress"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Landing page or dashboard",
+        "description": "Logged out: the landing page. Logged in: a dashboard with the next five planned workouts.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "Health check",
+        "description": "Checks the database with `SELECT 1`. Redis is reported but never fails the check, because the app works without its cache. Used by Docker's HEALTHCHECK and deployments.",
+        "responses": {
+          "200": {
+            "description": "The database is reachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "ok",
+                  "database": "ok",
+                  "cache": "ok"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The database is unreachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "error",
+                  "database": "unreachable",
+                  "cache": "ok"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/openapi.json": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "OpenAPI description",
+        "description": "This document, as JSON.",
+        "responses": {
+          "200": {
+            "description": "OpenAPI 3.1 JSON.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/docs": {
+      "get": {
+        "tags": [
+          "pages"
+        ],
+        "summary": "API documentation",
+        "description": "A readable HTML page generated from this document.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/signup": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sign-up form",
+        "description": "Logged-in users are redirected to `/`.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Already logged in.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Create an account",
+        "description": "Emails are trimmed and lowercased. Passwords are hashed with scrypt.",
+        "responses": {
+          "302": {
+            "description": "Account created and logged in; goes to `/`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "description": "The form with errors: invalid fields, mismatched passwords, or an email that already has an account.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  },
+                  "display_name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email",
+                    "maxLength": 254
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "maxLength": 200
+                  },
+                  "confirm": {
+                    "type": "string",
+                    "description": "Must equal password."
+                  }
+                },
+                "required": [
+                  "csrf_token",
+                  "display_name",
+                  "email",
+                  "password",
+                  "confirm"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Login form",
+        "description": "Logged-in users are redirected to `/`.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "description": "Already logged in.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Next"
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Log in",
+        "description": "Wrong email and wrong password give the same error, so the response doesn't reveal which emails have accounts.",
+        "responses": {
+          "302": {
+            "description": "Logged in; goes to `next` if it is a same-site path, otherwise `/`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "description": "The form with \"Incorrect email or password.\"",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Next"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "csrf_token",
+                  "email",
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Log out",
+        "description": "Clears the session.",
+        "responses": {
+          "302": {
+            "description": "Goes to `/`.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  }
+                },
+                "required": [
+                  "csrf_token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/calendar": {
+      "get": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Month calendar",
+        "description": "Monday-first grid of the month. A planned workout whose date has passed shows as missed.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/LoginRequired"
+          }
+        },
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "description": "Month to show, `YYYY-MM`, years 2000 to 2100. Missing or invalid shows this month.",
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}$"
+            },
+            "example": "2026-12"
+          }
+        ]
+      }
+    },
+    "/workouts/new": {
+      "get": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "New workout form",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/LoginRequired"
+          }
+        },
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "description": "Pre-fills the date. Missing or invalid uses today.",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Plan a workout",
+        "description": "",
+        "responses": {
+          "302": {
+            "description": "Created; goes to the new workout's page, or to login.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "422": {
+            "description": "The form with errors.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "scheduled_on": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "planned",
+                      "completed",
+                      "skipped"
+                    ],
+                    "default": "planned"
+                  },
+                  "notes": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "csrf_token",
+                  "title",
+                  "scheduled_on"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workouts/{workout_id}": {
+      "get": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Workout page",
+        "description": "The workout, its sets, and forms to edit it and log sets.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/LoginRequired"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkoutId"
+          }
+        ]
+      }
+    },
+    "/workouts/{workout_id}/edit": {
+      "post": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Edit a workout",
+        "description": "",
+        "responses": {
+          "302": {
+            "description": "Saved; goes to the workout's page, or to login.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "The workout page with the edit form's errors.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkoutId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  },
+                  "edit-title": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "edit-scheduled_on": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "edit-status": {
+                    "type": "string",
+                    "enum": [
+                      "planned",
+                      "completed",
+                      "skipped"
+                    ],
+                    "default": "planned"
+                  },
+                  "edit-notes": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "required": [
+                  "csrf_token",
+                  "edit-title",
+                  "edit-scheduled_on"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workouts/{workout_id}/delete": {
+      "post": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Delete a workout",
+        "description": "Deletes the workout and its sets.",
+        "responses": {
+          "302": {
+            "description": "Deleted; goes to the calendar month the workout was in, or to login.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkoutId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  }
+                },
+                "required": [
+                  "csrf_token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workouts/{workout_id}/sets": {
+      "post": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Log a set",
+        "description": "Weight is in the user's unit (lb or kg) and stored in kg, rounded to 0.01. The set is added after the workout's last set.",
+        "responses": {
+          "302": {
+            "description": "Logged; goes to the workout's sets, or to login.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "description": "The workout page with the set form's errors, including an exercise that isn't in the catalog or the user's own list.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkoutId"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  },
+                  "set-exercise_id": {
+                    "type": "integer",
+                    "description": "A catalog exercise or one of the user's own."
+                  },
+                  "set-reps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "set-weight": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 2000
+                  }
+                },
+                "required": [
+                  "csrf_token",
+                  "set-exercise_id",
+                  "set-reps",
+                  "set-weight"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/workouts/{workout_id}/sets/{set_id}/delete": {
+      "post": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Delete a set",
+        "description": "",
+        "responses": {
+          "302": {
+            "description": "Deleted; goes to the workout's sets, or to login.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/WorkoutId"
+          },
+          {
+            "name": "set_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A set in this workout."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  }
+                },
+                "required": [
+                  "csrf_token"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/exercises": {
+      "post": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Add a private exercise",
+        "description": "Extra spaces are collapsed. A name already in the catalog or the user's list, ignoring case, is rejected. Success and errors are shown as a flash message after the redirect.",
+        "responses": {
+          "302": {
+            "description": "Goes back to `next`, or to the calendar, or to login.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  },
+                  "exercise-name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "exercise-muscle_group": {
+                    "type": "string",
+                    "enum": [
+                      "Legs",
+                      "Back",
+                      "Chest",
+                      "Shoulders",
+                      "Arms",
+                      "Core",
+                      "Full body",
+                      "Cardio",
+                      "Other"
+                    ]
+                  },
+                  "next": {
+                    "type": "string",
+                    "description": "Same-site path to return to. Other values are ignored."
+                  }
+                },
+                "required": [
+                  "csrf_token",
+                  "exercise-name",
+                  "exercise-muscle_group"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/progress": {
+      "get": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Progress page",
+        "description": "Weekly streak, completed workouts, personal records (estimated one-rep max, Epley) and weekly volume for 8 weeks, in the user's unit. Served from the Redis cache when possible.",
+        "responses": {
+          "200": {
+            "description": "HTML page.",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "302": {
+            "$ref": "#/components/responses/LoginRequired"
+          }
+        }
+      }
+    },
+    "/settings/unit": {
+      "post": {
+        "tags": [
+          "workouts"
+        ],
+        "summary": "Choose lb or kg",
+        "description": "",
+        "responses": {
+          "302": {
+            "description": "Saved; goes back to `next`, or to the progress page, or to login.",
+            "headers": {
+              "Location": {
+                "$ref": "#/components/headers/Location"
+              }
+            }
+          },
+          "400": {
+            "description": "A unit other than lb or kg, or a bad CSRF token."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "csrf_token": {
+                    "type": "string",
+                    "description": "From the page's form."
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "lb",
+                      "kg"
+                    ]
+                  },
+                  "next": {
+                    "type": "string",
+                    "description": "Same-site path to return to. Other values are ignored."
+                  }
+                },
+                "required": [
+                  "csrf_token",
+                  "unit"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session",
+        "description": "Signed Flask session cookie, set by logging in or signing up."
+      }
+    },
+    "parameters": {
+      "WorkoutId": {
+        "name": "workout_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer"
+        },
+        "description": "One of the user's workouts."
+      },
+      "Next": {
+        "name": "next",
+        "in": "query",
+        "schema": {
+          "type": "string",
+          "description": "Same-site path to return to. Other values are ignored."
+        },
+        "description": "Same-site path to return to. Other values are ignored."
+      }
+    },
+    "headers": {
+      "Location": {
+        "description": "Where the browser goes next.",
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "LoginRequired": {
+        "description": "Not logged in; goes to `/login?next=<this path>`.",
+        "headers": {
+          "Location": {
+            "$ref": "#/components/headers/Location"
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No such workout or set for this user.",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Missing or invalid CSRF token.",
+        "content": {
+          "text/html": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "database",
+          "cache"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "error"
+            ]
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unreachable"
+            ]
+          },
+          "cache": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "unavailable",
+              "disabled"
+            ],
+            "description": "`disabled` when no REDIS_URL is set."
+          }
+        }
+      }
+    }
+  }
+}

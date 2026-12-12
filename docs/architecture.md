@@ -51,6 +51,8 @@ flowchart LR
 |---|---|---|---|
 | pages | GET | `/` | Landing page, or the dashboard when logged in |
 | pages | GET | `/api/health` | Database check (503 if down) and cache status |
+| pages | GET | `/api/openapi.json` | OpenAPI 3.1 description of every route |
+| pages | GET | `/api/docs` | Readable API documentation generated from it |
 | auth | GET, POST | `/signup` | Create an account |
 | auth | GET, POST | `/login` | Log in |
 | auth | POST | `/logout` | Log out |

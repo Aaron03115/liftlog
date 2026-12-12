@@ -15,6 +15,7 @@ from wtforms import (
     StringField,
     TextAreaField,
 )
+from wtforms.fields.choices import SelectChoice
 from wtforms.validators import DataRequired, InputRequired, Length, NumberRange, Optional
 
 from liftlog import progress, units
@@ -45,7 +46,9 @@ class WorkoutForm(FlaskForm):
     title = StringField("Title", validators=[DataRequired(), Length(max=80)])
     scheduled_on = DateField("Date", validators=[DataRequired()])
     status = SelectField(
-        "Status", choices=[(s, STATUS_LABELS[s]) for s in WORKOUT_STATUSES], default="planned"
+        "Status",
+        choices=[SelectChoice(s, STATUS_LABELS[s]) for s in WORKOUT_STATUSES],
+        default="planned",
     )
     notes = TextAreaField("Notes", validators=[Optional(), Length(max=2000)])
 
@@ -60,7 +63,7 @@ class SetForm(FlaskForm):
 
 class ExerciseForm(FlaskForm):
     name = StringField("Exercise name", validators=[DataRequired(), Length(max=80)])
-    muscle_group = SelectField("Muscle group", choices=[(m, m) for m in MUSCLE_GROUPS])
+    muscle_group = SelectField("Muscle group", choices=[SelectChoice(m, m) for m in MUSCLE_GROUPS])
 
 
 def _template_context() -> dict:
@@ -82,14 +85,14 @@ def own_workout(workout_id: int) -> Workout:
     return workout
 
 
-def exercise_choices() -> list[tuple[int, str]]:
+def exercise_choices() -> list[SelectChoice]:
     """The catalog plus the user's own exercises, by name."""
     rows = db.session.scalars(
         db.select(Exercise)
         .where(or_(Exercise.user_id.is_(None), Exercise.user_id == g.user.id))
         .order_by(func.lower(Exercise.name))
     )
-    return [(e.id, f"{e.name} ({e.muscle_group})") for e in rows]
+    return [SelectChoice(e.id, f"{e.name} ({e.muscle_group})") for e in rows]
 
 
 def _set_form() -> SetForm:
