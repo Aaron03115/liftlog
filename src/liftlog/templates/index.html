@@ -1,5 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>LiftLog</h1>
-<p>Plan your workouts, log your sets, and see your progress.</p>
+{% if g.user %}
+<h1>Welcome back, {{ g.user.display_name }}</h1>
+<p>Your workout calendar and progress are coming next.</p>
+{% else %}
+<section class="hero">
+  <h1>LiftLog</h1>
+  <p>Plan your workouts, log your sets, and see your progress.</p>
+  <p><a class="button" href="{{ url_for('auth.signup') }}">Get started</a></p>
+</section>
+{% endif %}
 {% endblock %}
