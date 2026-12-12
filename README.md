@@ -98,6 +98,11 @@ job asks Render to deploy that exact commit, then waits until `/api/health` repo
 running `version`. A newer commit's deploy replaces an older one still in progress. Render's own
 auto-deploy is off, so nothing reaches production without passing CI.
 
+`scripts/smoke_test.py` checks a running copy of the app the way a browser would. CI runs it
+in full against the Docker container (signing up and using every page), and read-only against
+the live site after each deploy. It exists because unit tests run from the source folder and
+can't notice a file left out of the installed package.
+
 ### Setting it up (once)
 
 1. In Render, choose **New > Blueprint**, pick this repository and the `main` branch, and apply.

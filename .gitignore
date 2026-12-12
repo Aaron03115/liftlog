@@ -15,3 +15,7 @@ node_modules/
 test-results/
 playwright-report/
 *.pem
+
+# Package build output
+build/
+dist/

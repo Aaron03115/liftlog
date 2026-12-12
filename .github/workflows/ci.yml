@@ -101,6 +101,9 @@ jobs:
           python3 -c "import json; assert json.load(open('health.json'))['cache'] == 'ok'"
       - name: Load seed data inside the container
         run: docker compose exec -T app flask --app liftlog seed
+      - name: Use every page of the installed app, as a browser would
+        # Unit tests run from the source folder; this catches files missing from the image.
+        run: python3 scripts/smoke_test.py http://localhost:8000
       - name: Check the image runs as a non-root user
         run: test "$(docker compose exec -T app id -u)" != "0"
       - name: Show logs on failure
@@ -166,6 +169,11 @@ jobs:
         env:
           APP_URL: ${{ vars.RENDER_APP_URL }}
         run: python3 scripts/wait_for_deploy.py "$APP_URL" "$GITHUB_SHA"
+      - name: Check the live site's public pages
+        if: steps.config.outputs.ready == 'true'
+        env:
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+        run: python3 scripts/smoke_test.py "$APP_URL" --read-only
 
   coverage-badge:
     name: Publish coverage badge
