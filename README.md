@@ -5,17 +5,17 @@
 
 A gym workout calendar: schedule workouts, log sets, and track your progress.
 
-## Status
+## Features
 
-Early development. Planned work is tracked in [issues](https://github.com/Aaron03115/liftlog/issues).
+- **Accounts**: sign up, log in and log out
+- **Monthly calendar** of planned, completed, skipped and missed workouts. A planned workout whose
+  day has passed shows as missed. On phones it becomes a list of the days that have workouts
+- **Workout logging**: exercises, sets, reps and weight, in pounds or kilograms (stored in kg)
+- **Exercises**: a shared catalog of common lifts, plus your own private exercises
+- **Progress**: personal records (estimated one-rep max), weekly volume for 8 weeks, and a weekly
+  streak, cached in Redis
 
-Planned features:
-
-- Accounts
-- Monthly calendar of planned, completed and missed workouts
-- Workout logging: exercises, sets, reps and weight
-- Reusable workout templates
-- Progress page: personal records, weekly volume and streaks
+Planned work is tracked in [issues](https://github.com/Aaron03115/liftlog/issues).
 
 ## Run with Docker
 

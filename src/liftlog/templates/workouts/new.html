@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_form.html" import field %}
+{% block title %}Plan a workout · LiftLog{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Plan a workout</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.title) }}
+    {{ field(form.scheduled_on) }}
+    {{ field(form.status) }}
+    {{ field(form.notes) }}
+    <button type="submit" class="button">Save workout</button>
+    <a href="{{ url_for('workouts.calendar') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

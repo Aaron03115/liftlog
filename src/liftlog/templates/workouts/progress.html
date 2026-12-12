@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Progress · LiftLog{% endblock %}
+{% block content %}
+{% set unit = g.user.weight_unit %}
+<div class="page-header">
+  <h1>Progress</h1>
+  <form method="post" action="{{ url_for('workouts.set_unit') }}" class="unit-switch">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <span id="unit-label">Units:</span>
+    {% for option in ["lb", "kg"] %}
+      <button type="submit" name="unit" value="{{ option }}" class="toggle"
+              aria-pressed="{{ 'true' if option == unit else 'false' }}" aria-describedby="unit-label">{{ option }}</button>
+    {% endfor %}
+  </form>
+</div>
+
+<div class="stats">
+  <div class="stat card"><p class="stat-value">{{ summary.weekly_streak }}</p><p class="stat-label">week streak</p></div>
+  <div class="stat card"><p class="stat-value">{{ summary.completed_workouts }}</p><p class="stat-label">workouts completed</p></div>
+  <div class="stat card"><p class="stat-value">{{ records | length }}</p><p class="stat-label">exercises with a record</p></div>
+</div>
+
+<section class="card">
+  <h2>Personal records</h2>
+  {% if records %}
+    <p class="subtle">Best estimated one-rep max for each exercise (Epley formula).</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Exercise</th><th scope="col">Est. 1RM</th><th scope="col">Best set</th><th scope="col">Date</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+            <tr>
+              <td>{{ r.exercise }}</td>
+              <td>{{ show_weight(r.estimated_1rm_kg, unit) }}</td>
+              <td>{{ r.reps }} × {{ show_weight(r.weight_kg, unit) }}</td>
+              <td><time datetime="{{ r.day.isoformat() }}">{{ r.day.strftime("%b") }} {{ r.day.day }}, {{ r.day.year }}</time></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-note">Complete a workout with weighted sets to see your records.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Weekly volume</h2>
+  <p class="subtle">Reps × weight for completed workouts, last 8 weeks.</p>
+  <table class="volume">
+    <thead><tr><th scope="col">Week of</th><th scope="col">Volume</th></tr></thead>
+    <tbody>
+      {% for start, volume, percent in volumes %}
+        <tr>
+          <td><time datetime="{{ start.isoformat() }}">{{ start.strftime("%b") }} {{ start.day }}</time></td>
+          <td>
+            <span class="bar" style="width: {{ percent }}%" aria-hidden="true"></span>
+            <span class="bar-value">{{ show_weight(volume, unit) }}</span>
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

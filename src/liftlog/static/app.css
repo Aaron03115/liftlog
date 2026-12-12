@@ -110,3 +110,94 @@ form.inline { display: inline; }
 }
 .alert-error { border-color: var(--error); color: var(--error); }
 .alert-success { border-color: var(--success); color: var(--success); }
+
+/* Shared helpers */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.subtle { color: var(--muted); }
+.empty-note { color: var(--muted); font-style: italic; }
+.page-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 0.75rem 1.5rem; margin-bottom: 1rem;
+}
+.page-header h1 { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.5rem; }
+.card + .card { margin-top: 1.25rem; }
+.plain-list { list-style: none; padding: 0; margin: 0; }
+.plain-list li { padding: 0.4rem 0; border-bottom: 1px solid var(--border); }
+.notes { white-space: pre-wrap; }
+.subsection { margin-top: 1.25rem; }
+.subsection summary { cursor: pointer; color: var(--accent); }
+.danger-zone { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.button-secondary { color: var(--accent); background: var(--surface); border: 1px solid var(--accent); }
+.button-danger { background: var(--error); }
+
+/* Status badges: icon + text, so they never rely on color alone */
+.status { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.status-completed { color: var(--success); }
+.status-missed { color: var(--error); }
+.status-skipped, .status-planned { color: var(--muted); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+.set-form { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0 0.75rem; align-items: end; }
+.set-form .button { margin-bottom: 1rem; }
+
+/* Calendar: a 7-column grid on wide screens */
+.month-nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.calendar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.weekdays div { padding: 0.5rem; font-weight: 600; color: var(--muted); text-align: center; }
+.days { list-style: none; margin: 0; padding: 0; }
+.day { min-height: 6.5rem; padding: 0.35rem; border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+.day:nth-child(7n + 1) { border-left: none; }
+.other-month { background: var(--bg); }
+.other-month time { color: var(--muted); }
+.is-today { box-shadow: inset 0 0 0 2px var(--accent); }
+.day-head { display: flex; align-items: center; gap: 0.35rem; }
+.today-badge { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+.add-day {
+  margin-left: auto; width: 1.75rem; height: 1.75rem; line-height: 1.75rem; text-align: center;
+  border-radius: 50%; text-decoration: none; font-weight: 700;
+}
+.add-day:hover, .add-day:focus-visible { background: var(--bg); }
+.weekday-name { display: none; }
+.workout-chip {
+  display: block; margin-top: 0.3rem; padding: 0.25rem 0.4rem; border-radius: 6px;
+  border: 1px solid var(--border); text-decoration: none; color: var(--text); font-size: 0.85rem;
+}
+.chip-title { display: block; font-weight: 600; overflow-wrap: anywhere; }
+.chip-completed { border-left: 4px solid var(--success); }
+.chip-missed { border-left: 4px solid var(--error); }
+.chip-planned, .chip-skipped { border-left: 4px solid var(--muted); }
+
+/* Progress */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.stats .card + .card { margin-top: 0; }
+.stat-value { font-size: 2rem; font-weight: 700; margin: 0; }
+.stat-label { margin: 0; color: var(--muted); }
+.unit-switch { display: flex; align-items: center; gap: 0.4rem; }
+.toggle {
+  font: inherit; padding: 0.3rem 0.8rem; border: 1px solid var(--accent); border-radius: var(--radius);
+  background: var(--surface); color: var(--accent); cursor: pointer;
+}
+.toggle[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+.volume td:last-child { width: 75%; }
+.bar { display: inline-block; height: 0.9rem; background: var(--accent); border-radius: 3px; vertical-align: middle; }
+.bar-value { margin-left: 0.5rem; }
+
+/* Phones: the calendar becomes a list of days that have workouts (and today) */
+@media (max-width: 640px) {
+  .weekdays { display: none; }
+  .days { display: block; }
+  .day { min-height: 0; border-left: none; padding: 0.6rem 0.75rem; }
+  .day.is-empty:not(.is-today) { display: none; }
+  .weekday-name { display: inline; }
+  .set-form { grid-template-columns: 1fr; }
+  .set-form .button { width: 100%; }
+  .nav { flex-wrap: wrap; }
+}

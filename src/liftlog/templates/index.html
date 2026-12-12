@@ -2,7 +2,24 @@
 {% block content %}
 {% if g.user %}
 <h1>Welcome back, {{ g.user.display_name }}</h1>
-<p>Your workout calendar and progress are coming next.</p>
+<div class="actions">
+  <a class="button" href="{{ url_for('workouts.calendar') }}">Open calendar</a>
+  <a class="button button-secondary" href="{{ url_for('workouts.new_workout') }}">Plan a workout</a>
+  <a class="button button-secondary" href="{{ url_for('workouts.progress_page') }}">See progress</a>
+</div>
+<section class="card">
+  <h2>Coming up</h2>
+  {% if upcoming %}
+    <ul class="plain-list">
+      {% for w in upcoming %}
+        <li><a href="{{ url_for('workouts.workout_detail', workout_id=w.id) }}">{{ w.title }}</a>
+          <span class="subtle">· <time datetime="{{ w.scheduled_on.isoformat() }}">{{ w.scheduled_on.strftime("%A, %B") }} {{ w.scheduled_on.day }}</time></span></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty-note">Nothing planned. <a href="{{ url_for('workouts.new_workout') }}">Plan your next workout</a>.</p>
+  {% endif %}
+</section>
 {% else %}
 <section class="hero">
   <h1>LiftLog</h1>
