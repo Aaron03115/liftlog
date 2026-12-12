@@ -154,6 +154,22 @@ ruff check .          # lint
 ruff format .         # format
 ```
 
+The test suite has three layers:
+
+- **Unit tests** for calculations, unit conversion, dates and configuration. They need nothing
+  running.
+- **Integration tests** against real PostgreSQL and Redis. Start them with
+  `docker compose up -d db redis`, and set `TEST_DATABASE_URL` and `TEST_REDIS_URL` from
+  `.env.sample`. Without them, these tests are skipped.
+- **End-to-end tests** (`tests/test_e2e.py`): a real Chromium browser, driven by
+  [Playwright](https://playwright.dev/python/), signs up, plans and edits workouts, logs sets,
+  checks progress and the cache, tries to open another user's workout, and checks the phone
+  layout. The app runs with CSRF protection on, as in production. Install the browser once with
+  `python -m playwright install chromium`; without it, these tests are skipped.
+
+CI sets `REQUIRE_DB`, `REQUIRE_REDIS` and `REQUIRE_E2E`, so there a missing service or browser
+fails the run instead of skipping tests.
+
 CI runs the same checks on every pull request and every push to `main`, and `main` only accepts
 pull requests that pass them. After each push to `main`, CI updates the coverage badge.
 
