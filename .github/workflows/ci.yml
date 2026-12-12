@@ -41,8 +41,8 @@ jobs:
       REQUIRE_REDIS: "1"
       REQUIRE_E2E: "1"
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -67,7 +67,7 @@ jobs:
       - name: Test with coverage
         run: pytest --cov --cov-report=term-missing --cov-report=json
       - name: Save coverage
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: coverage.json
@@ -76,8 +76,8 @@ jobs:
     name: Dependency audit
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -92,7 +92,7 @@ jobs:
     name: Docker
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Build and start the stack, waiting until it is healthy
         run: docker compose up --build --detach --wait --wait-timeout 120
       - name: Check the app, its database and its cache through the published port
@@ -119,8 +119,8 @@ jobs:
       # flag the CLI does not pass. This turns off only that file-read check, for this job.
       BUILDX_BAKE_ENTITLEMENTS_FS: "0"
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Build the DevContainer and run its setup commands
@@ -143,7 +143,7 @@ jobs:
       group: deploy-production
       cancel-in-progress: true  # a newer commit's deploy replaces an older one
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - name: Check that deployment is configured
         id: config
         env:
@@ -175,8 +175,8 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           name: coverage
       - name: Write the badge to the badges branch
