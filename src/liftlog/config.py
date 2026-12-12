@@ -46,6 +46,9 @@ def load_config(
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": is_production,
+        # Which commit is running: set by Render, or by hand elsewhere. Shown by /api/health so
+        # CI can confirm a deploy went live.
+        "APP_VERSION": env.get("APP_VERSION") or env.get("RENDER_GIT_COMMIT") or None,
         "SQLALCHEMY_DATABASE_URI": database_url and normalize_database_url(database_url),
         # Optional in production: without it the app runs uncached.
         "REDIS_URL": env.get("REDIS_URL") or (None if is_production else DEV_REDIS_URL),

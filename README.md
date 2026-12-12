@@ -81,6 +81,37 @@ Redis is optional. If `REDIS_URL` is unset (allowed in production) or Redis is d
 calculates the summary on every request and logs a warning. `/api/health` reports the cache as
 `ok`, `unavailable` or `disabled`, and stays healthy either way.
 
+## Deployment
+
+Production runs on [Render](https://render.com), described by [render.yaml](render.yaml):
+
+- **Web service**: the same Docker image as above. On each start it applies any new
+  migrations, then starts gunicorn. Render checks `/api/health`.
+- **PostgreSQL 17**: the production database, separate from development (the Docker `liftlog`
+  database) and tests (`liftlog_test`).
+- **Key Value** (Redis-compatible): the progress cache, reachable only from Render.
+- **Secrets**: Render generates `SECRET_KEY` and supplies the database and cache URLs. None of
+  them are in the repository.
+
+**Continuous deployment**: when a commit reaches `main` and every CI check passes, the **Deploy**
+job asks Render to deploy that exact commit, then waits until `/api/health` reports it as the
+running `version`. A newer commit's deploy replaces an older one still in progress. Render's own
+auto-deploy is off, so nothing reaches production without passing CI.
+
+### Setting it up (once)
+
+1. In Render, choose **New > Blueprint**, pick this repository and the `main` branch, and apply.
+   Render creates the web service, database and cache.
+2. In the `liftlog` web service, open **Settings > Deploy Hook** and copy the URL.
+3. In GitHub, open **Settings > Secrets and variables > Actions** and add:
+   - the secret `RENDER_DEPLOY_HOOK_URL`: the deploy hook URL
+   - the variable `RENDER_APP_URL`: the service's address, such as `https://liftlog.onrender.com`
+
+Until both are set, the Deploy job skips with a warning.
+
+The free plan sleeps after 15 idle minutes (the next visit takes about a minute), and its
+database expires after 30 days.
+
 ## Develop in a DevContainer
 
 Open the folder in VS Code with the Dev Containers extension and choose

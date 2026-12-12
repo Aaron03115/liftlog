@@ -25,6 +25,10 @@ def index():
     return render_template("index.html", upcoming=upcoming)
 
 
+def _details() -> dict:
+    return {"cache": cache.status(), "version": current_app.config.get("APP_VERSION")}
+
+
 @bp.get("/api/health")
 def health():
     """Report whether the app can reach its database; used by Docker and deployments.
@@ -37,8 +41,8 @@ def health():
         current_app.logger.warning(
             "Health check failed: database unreachable (%s)", type(exc).__name__
         )
-        return jsonify(status="error", database="unreachable", cache=cache.status()), 503
-    return jsonify(status="ok", database="ok", cache=cache.status())
+        return jsonify(status="error", database="unreachable", **_details()), 503
+    return jsonify(status="ok", database="ok", **_details())
 
 
 OPENAPI_PATH = Path(__file__).resolve().parent / "static" / "openapi.json"

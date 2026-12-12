@@ -174,6 +174,8 @@ flowchart LR
     end
     ci -->|required checks pass| merge["Squash-merge to main<br/>'closes #issue (#PR)'"]
     merge --> badge["Coverage badge<br/>badges branch"]
+    merge --> deploy["Deploy job<br/>Render deploy hook for this commit"]
+    deploy --> render["Render<br/>migrate, start, /api/health shows the commit"]
     dependabot["Dependabot<br/>weekly update PRs"] --> gh
 ```
 
