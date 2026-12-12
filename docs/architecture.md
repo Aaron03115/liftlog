@@ -12,30 +12,37 @@ record; Redis only caches progress summaries and is optional.
 flowchart LR
     browser([Browser])
 
-    subgraph app["Flask app (create_app in __init__.py), served by gunicorn"]
+    subgraph app["Flask app, built by create_app and served by gunicorn"]
         direction TB
         pages["pages blueprint<br/>pages.py"]
         auth["auth blueprint<br/>auth.py"]
         workouts["workouts blueprint<br/>workouts.py"]
-        progress["progress.py<br/>cached summary + invalidation"]
+        progress["progress.py<br/>cached summary and invalidation"]
         stats["stats.py<br/>records, volume, streak"]
-        units["units.py / months.py<br/>lb↔kg, calendar months"]
-        cache["cache.py<br/>Redis wrapper, errors = cache miss"]
+        helpers["units.py and months.py<br/>lb and kg, calendar months"]
+        cache["cache.py<br/>Redis wrapper, errors count as a miss"]
         models["models.py<br/>SQLAlchemy models"]
-        migrations["migrations/<br/>Alembic via Flask-Migrate"]
+        migrations["migrations<br/>Alembic via Flask-Migrate"]
     end
 
-    postgres[(PostgreSQL 17)]
-    redis[(Redis 7)]
+    postgres[("PostgreSQL 17")]
+    redis[("Redis 7")]
 
-    browser -->|HTTP, CSRF-protected forms| pages & auth & workouts
-    workouts --> progress & units
-    progress --> stats & cache & models
+    browser -->|"HTTP, CSRF-protected forms"| pages
+    browser --> auth
+    browser --> workouts
+    workouts --> progress
+    workouts --> helpers
+    progress --> stats
+    progress --> cache
+    progress --> models
     pages --> cache
-    auth & workouts & pages --> models
+    pages --> models
+    auth --> models
+    workouts --> models
     models --> postgres
     migrations --> postgres
-    cache -.->|optional| redis
+    cache -. optional .-> redis
 ```
 
 ## Routes
