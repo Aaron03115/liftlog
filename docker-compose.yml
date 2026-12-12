@@ -8,6 +8,8 @@ services:
       APP_ENV: development
       DATABASE_URL: postgresql://liftlog:liftlog@db:5432/liftlog
       REDIS_URL: redis://redis:6379/0
+      # Same start path as production (docker/start.sh): migrate, then serve.
+      RUN_MIGRATIONS: "1"
     ports:
       - "8000:8000"
     depends_on:
@@ -15,10 +17,6 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    # Bring the schema up to date before serving.
-    command: >-
-      sh -c "flask --app liftlog db upgrade &&
-             exec gunicorn --bind 0.0.0.0:8000 --workers 2 --access-logfile - 'liftlog:create_app()'"
 
   db:
     image: postgres:17
