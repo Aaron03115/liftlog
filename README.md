@@ -134,7 +134,8 @@ demand from **Actions > Database backup > Run workflow**):
 
 Setup (once), in **Settings > Secrets and variables > Actions > Secrets**:
 
-- `RENDER_DATABASE_URL`: the **External Database URL** from the Render database's **Connect** menu
+- `RENDER_DATABASE_URL`: the **External** Database URL from the Render database's **Connect** menu
+  (its host ends in `.render.com`; the Internal one only works inside Render)
 - `BACKUP_PASSPHRASE`: a long random passphrase. **Also save it somewhere outside GitHub**, such
   as a password manager: GitHub won't show it again, and without it the backups can't be opened.
 
