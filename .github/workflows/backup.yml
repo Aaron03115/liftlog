@@ -49,6 +49,13 @@ jobs:
             echo "::error::Set the RENDER_DATABASE_URL and BACKUP_PASSPHRASE secrets."
             exit 1
           fi
+          # Render's Internal Database URL (host like dpg-xxxx-a, no domain) only works inside
+          # Render. GitHub's runners need the External one (host ends in .render.com).
+          host=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.urlsplit(sys.argv[1]).hostname or "")' "$DATABASE_URL")
+          if [ "${host#*.}" = "$host" ]; then
+            echo "::error::RENDER_DATABASE_URL looks like Render's Internal Database URL. Use the External Database URL from the database's Connect menu."
+            exit 1
+          fi
           echo "BACKUP_FILE=$RUNNER_TEMP/liftlog-$(date -u +%Y-%m-%dT%H%MZ).dump.gpg" >> "$GITHUB_ENV"
 
       - name: Dump and encrypt the production database
