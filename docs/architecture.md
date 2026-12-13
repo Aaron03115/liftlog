@@ -177,6 +177,7 @@ flowchart LR
     merge --> deploy["Deploy job<br/>Render deploy hook for this commit"]
     deploy --> render["Render<br/>migrate, start, /api/health shows the commit"]
     dependabot["Dependabot<br/>weekly update PRs"] --> gh
+    nightly["Nightly backup job<br/>pg_dump, encrypt, restore, verify"] -.-> render
 ```
 
 `main` is protected: changes arrive only through pull requests, and **Lint and test**,

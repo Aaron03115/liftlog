@@ -55,6 +55,8 @@ jobs:
         run: ruff check --output-format=github .
       - name: Check formatting
         run: ruff format --check .
+      - name: Lint shell scripts
+        run: shellcheck scripts/*.sh docker/*.sh
       - name: Apply migrations and seed a fresh development database
         env:
           PGPASSWORD: liftlog
