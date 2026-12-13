@@ -117,6 +117,45 @@ Until both are set, the Deploy job skips with a warning.
 The free plan sleeps after 15 idle minutes (the next visit takes about a minute), and its
 database expires after 30 days.
 
+## Backups
+
+Render's free database has no backups of its own, and it expires after 30 days, so
+[.github/workflows/backup.yml](.github/workflows/backup.yml) backs it up every night (and on
+demand from **Actions > Database backup > Run workflow**):
+
+1. `scripts/backup_database.sh` dumps the production database with `pg_dump` (custom format,
+   compressed) and **encrypts it with AES-256** using `BACKUP_PASSPHRASE`. The repository is
+   public, and any signed-in GitHub user can download its artifacts, so a backup is never stored
+   unencrypted.
+2. The encrypted file is kept as a workflow artifact for 30 days.
+3. `scripts/restore_database.sh` restores it into an empty database, and
+   `scripts/verify_backup.sh` checks that the copy has the same tables, the same migration, and
+   matching row counts. A backup that can't be restored fails the job.
+
+Setup (once), in **Settings > Secrets and variables > Actions > Secrets**:
+
+- `RENDER_DATABASE_URL`: the **External Database URL** from the Render database's **Connect** menu
+- `BACKUP_PASSPHRASE`: a long random passphrase. **Also save it somewhere outside GitHub**, such
+  as a password manager: GitHub won't show it again, and without it the backups can't be opened.
+
+### Restoring a backup
+
+1. Download the artifact from the backup run on the Actions tab and unzip it, which gives a
+   `liftlog-....dump.gpg` file.
+2. Create an empty database, for example a new Render database, or locally with
+   `docker compose up -d db` and `createdb`.
+3. Restore into it:
+
+   ```bash
+   TARGET_URL='postgresql://user:password@host:5432/dbname' \
+   BACKUP_PASSPHRASE='...' \
+   scripts/restore_database.sh liftlog-2026-12-13T0923Z.dump.gpg
+   ```
+
+   It refuses to write into a database that already has tables, unless you set `FORCE=1`.
+4. Point the app's `DATABASE_URL` at the restored database. To restore production in place,
+   update `DATABASE_URL` on the Render web service and redeploy.
+
 ## Develop in a DevContainer
 
 Open the folder in VS Code with the Dev Containers extension and choose
