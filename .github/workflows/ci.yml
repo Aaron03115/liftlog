@@ -184,12 +184,18 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
+      # Download outside the checkout: the badges branch has its own coverage.json, and an
+      # untracked file of the same name would stop `git switch badges`.
       - uses: actions/download-artifact@v4
         with:
           name: coverage
+          path: ${{ runner.temp }}/coverage
       - name: Write the badge to the badges branch
+        env:
+          REPORT: ${{ runner.temp }}/coverage/coverage.json
+          BADGE: ${{ runner.temp }}/badge.json
         run: |
-          python scripts/coverage_badge.py coverage.json badge.json
+          python scripts/coverage_badge.py "$REPORT" "$BADGE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git fetch --depth=1 origin badges; then
@@ -197,7 +203,7 @@ jobs:
           else
             git switch --orphan badges
           fi
-          mv badge.json coverage.json
+          cp "$BADGE" coverage.json
           git add coverage.json
           git diff --cached --quiet || git commit -m "Update coverage badge"
           git push origin badges
