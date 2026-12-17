@@ -1,5 +1,5 @@
 # Development container: Python 3.12 with the PostgreSQL client tools.
-FROM mcr.microsoft.com/devcontainers/python:1-3.12-bookworm
+FROM mcr.microsoft.com/devcontainers/python:3.15-bookworm
 
 # The base image lists Yarn's apt repository, whose signing key is missing, which makes
 # apt-get update fail. This project doesn't use Yarn, so remove that repository first.
