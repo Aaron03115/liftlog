@@ -110,7 +110,7 @@ can't notice a file left out of the installed package.
 2. In the `liftlog` web service, open **Settings > Deploy Hook** and copy the URL.
 3. In GitHub, open **Settings > Secrets and variables > Actions** and add:
    - the secret `RENDER_DEPLOY_HOOK_URL`: the deploy hook URL
-   - the variable `RENDER_APP_URL`: the service's address, such as `https://liftlog.onrender.com`
+   - the variable `RENDER_APP_URL`: the service's address, `https://liftlog-n3vd.onrender.com`
 
 Until both are set, the Deploy job skips with a warning.
 
