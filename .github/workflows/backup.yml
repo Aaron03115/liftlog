@@ -38,7 +38,7 @@ jobs:
       DOCKER_NETWORK: host
       RESTORE_URL: postgresql://check:check@localhost:5432/restore_check
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Check that backups are configured
         env:
@@ -66,7 +66,7 @@ jobs:
 
       # Kept before the restore check, so a failed check still leaves the backup.
       - name: Keep the encrypted backup for 30 days
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: liftlog-database-${{ github.run_id }}
           path: ${{ env.BACKUP_FILE }}
